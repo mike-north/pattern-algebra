@@ -4,7 +4,7 @@
 
 ## summarizeRelationship() function
 
-Get a human-readable summary of the relationship between patterns.
+Get a human-readable summary of a compiled-language relationship.
 
 **Signature:**
 
@@ -42,7 +42,7 @@ relationship
 
 </td><td>
 
-The pattern relationship
+Exact relationship classification.
 
 
 </td></tr>
@@ -58,7 +58,7 @@ string
 
 </td><td>
 
-Source of pattern A
+Source label of the first language.
 
 
 </td></tr>
@@ -74,7 +74,7 @@ string
 
 </td><td>
 
-Source of pattern B
+Source label of the second language.
 
 
 </td></tr>
@@ -84,5 +84,5 @@ Source of pattern B
 
 string
 
-Human-readable description
+Human-readable description.
 

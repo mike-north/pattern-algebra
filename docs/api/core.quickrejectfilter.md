@@ -9,7 +9,7 @@ Quick rejection filters for fast path elimination.
 **Signature:**
 
 ```typescript
-export interface QuickRejectFilter 
+export interface QuickRejectFilter
 ```
 
 ## Properties

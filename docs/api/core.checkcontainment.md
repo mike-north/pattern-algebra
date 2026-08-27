@@ -4,16 +4,14 @@
 
 ## checkContainment() function
 
-Check if pattern A is contained within pattern B.
+Prove the containment relationship between two compiled languages.
 
-A ⊆ B means: every path that matches A also matches B.
-
-Uses a hybrid approach: 1. Structural analysis for quick checks 2. Sample-based testing for validation 3. Automaton operations for complex cases (when available)
+A is a subset of B exactly when `A \ B` is empty. The reverse difference proves superset/equality, while intersection emptiness proves disjointness. No result is inferred from a finite sample corpus.
 
 **Signature:**
 
 ```typescript
-export declare function checkContainment(a: CompiledPattern, b: CompiledPattern): ContainmentResult;
+export declare function checkContainment(a: CompiledPathLanguage, b: CompiledPathLanguage): ContainmentResult<PathContainmentExplanation>;
 ```
 
 ## Parameters
@@ -41,12 +39,12 @@ a
 
 </td><td>
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledPathLanguage](./core.compiledpathlanguage.md)
 
 
 </td><td>
 
-First compiled pattern
+First compiled language.
 
 
 </td></tr>
@@ -57,12 +55,12 @@ b
 
 </td><td>
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledPathLanguage](./core.compiledpathlanguage.md)
 
 
 </td><td>
 
-Second compiled pattern
+Second compiled language.
 
 
 </td></tr>
@@ -70,7 +68,7 @@ Second compiled pattern
 
 **Returns:**
 
-[ContainmentResult](./core.containmentresult.md)
+[ContainmentResult](./core.containmentresult.md)<!-- -->&lt;[PathContainmentExplanation](./core.pathcontainmentexplanation.md)<!-- -->&gt;
 
-Containment result with explanation data
+Exact relationship, counterexamples, and domain-aware explanation.
 

@@ -9,7 +9,7 @@ Transition matching any single segment (from \* or ?). May have constraints from
 **Signature:**
 
 ```typescript
-export interface WildcardTransition 
+export interface WildcardTransition
 ```
 
 ## Properties

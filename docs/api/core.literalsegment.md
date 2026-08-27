@@ -9,7 +9,7 @@ An exact literal match for a path segment.
 **Signature:**
 
 ```typescript
-export interface LiteralSegment 
+export interface LiteralSegment
 ```
 
 ## Example

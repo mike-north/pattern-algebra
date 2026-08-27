@@ -9,7 +9,7 @@ High-level structural differences between patterns.
 **Signature:**
 
 ```typescript
-export interface StructuralDifferences 
+export interface StructuralDifferences
 ```
 
 ## Properties

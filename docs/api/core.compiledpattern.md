@@ -11,7 +11,7 @@ Patterns are compiled to a form optimized for: 1. Fast rejection of non-matching
 **Signature:**
 
 ```typescript
-export interface CompiledPattern 
+export interface CompiledPattern
 ```
 
 ## Properties
@@ -75,7 +75,28 @@ Parsed AST (for containment analysis)
 
 </td><td>
 
-Segment automaton for matching. Operates on path segments, not characters.
+Legacy segment automaton retained for compatibility.
+
+
+</td></tr>
+<tr><td>
+
+[domain](./core.compiledpattern.domain.md)
+
+
+</td><td>
+
+`readonly`
+
+
+</td><td>
+
+'path'
+
+
+</td><td>
+
+This compiled pattern consumes canonical paths.
 
 
 </td></tr>
@@ -97,6 +118,27 @@ boolean
 </td><td>
 
 Whether pattern can match paths of any depth (contains \*\*)
+
+
+</td></tr>
+<tr><td>
+
+[language](./core.compiledpattern.language.md)
+
+
+</td><td>
+
+`readonly`
+
+
+</td><td>
+
+[CharacterAutomaton](./core.characterautomaton.md)
+
+
+</td><td>
+
+Exact character-level language used by matching and high-level algebra.
 
 
 </td></tr>
@@ -159,7 +201,7 @@ Minimum number of segments this pattern requires
 
 </td><td>
 
-Quick-reject filters applied before full matching. If any filter fails, the path definitely doesn't match.
+Conservative source-glob constraints retained for diagnostics and compatibility.
 
 
 </td></tr>
@@ -181,6 +223,27 @@ string
 </td><td>
 
 Original source pattern
+
+
+</td></tr>
+<tr><td>
+
+[syntax](./core.compiledpattern.syntax.md)
+
+
+</td><td>
+
+`readonly`
+
+
+</td><td>
+
+'glob'
+
+
+</td><td>
+
+Identifies this value as a directly compiled glob source.
 
 
 </td></tr>

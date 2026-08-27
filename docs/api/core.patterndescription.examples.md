@@ -4,7 +4,7 @@
 
 ## PatternDescription.examples property
 
-Example paths from this set (if non-empty)
+Example inputs from this set (if non-empty)
 
 **Signature:**
 

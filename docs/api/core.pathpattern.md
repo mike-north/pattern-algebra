@@ -9,7 +9,7 @@ Root pattern node - the entry point for any parsed pattern.
 **Signature:**
 
 ```typescript
-export interface PathPattern 
+export interface PathPattern
 ```
 
 ## Properties

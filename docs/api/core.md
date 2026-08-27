@@ -4,9 +4,9 @@
 
 ## core package
 
-Path Pattern Language Library
+Exact Glob and Regex Language Algebra
 
-A library for parsing, compiling, matching, and comparing path patterns (globs and restricted regexes). Designed for downstream use by policy systems.
+Parse, compile, match, and compare glob paths and supported JavaScript regular expressions with exact finite-automaton set operations.
 
 ## Classes
 
@@ -34,6 +34,17 @@ This typically occurs during DFA construction when a pattern would result in exp
 
 
 </td></tr>
+<tr><td>
+
+[RegexPatternError](./core.regexpatternerror.md)
+
+
+</td><td>
+
+Error thrown for malformed or unsupported regular-expression patterns.
+
+
+</td></tr>
 </tbody></table>
 
 ## Functions
@@ -56,9 +67,53 @@ Description
 
 </td><td>
 
-Analyze the relationship between two patterns in detail.
+Analyze the relationship between two compiled languages.
 
-Provides comprehensive information about how patterns relate, including the intersection and set differences.
+Every emptiness result and example is derived from the same exact automata used by matching and containment. This prevents human-readable analysis from disagreeing with the top-level relationship classification.
+
+
+</td></tr>
+<tr><td>
+
+[analyzePatterns(a, b)](./core.analyzepatterns_1.md)
+
+
+</td><td>
+
+Analyze two string-domain languages and retain the string explanation discriminator.
+
+
+</td></tr>
+<tr><td>
+
+[analyzePatterns(a, b)](./core.analyzepatterns_2.md)
+
+
+</td><td>
+
+Analyze a path and string language pair and retain the mixed explanation discriminator.
+
+
+</td></tr>
+<tr><td>
+
+[analyzePatterns(a, b)](./core.analyzepatterns_3.md)
+
+
+</td><td>
+
+Analyze a string and path language pair and retain the mixed explanation discriminator.
+
+
+</td></tr>
+<tr><td>
+
+[analyzePatterns(a, b)](./core.analyzepatterns_4.md)
+
+
+</td><td>
+
+Analyze any compiled language pair using the common exact character-language representation.
 
 
 </td></tr>
@@ -80,7 +135,7 @@ Apply quick-reject filter to a path.
 
 </td><td>
 
-Determine if two patterns are disjoint (no common paths).
+Determine whether two compiled languages accept no common inputs.
 
 
 </td></tr>
@@ -91,7 +146,7 @@ Determine if two patterns are disjoint (no common paths).
 
 </td><td>
 
-Determine if two patterns are equivalent (match the same set of paths).
+Determine whether two compiled languages accept exactly the same inputs.
 
 
 </td></tr>
@@ -128,11 +183,53 @@ Quick-reject filters enable fast elimination of non-matching paths before full a
 
 </td><td>
 
-Check if pattern A is contained within pattern B.
+Prove the containment relationship between two compiled languages.
 
-A ⊆ B means: every path that matches A also matches B.
+A is a subset of B exactly when `A \ B` is empty. The reverse difference proves superset/equality, while intersection emptiness proves disjointness. No result is inferred from a finite sample corpus.
 
-Uses a hybrid approach: 1. Structural analysis for quick checks 2. Sample-based testing for validation 3. Automaton operations for complex cases (when available)
+
+</td></tr>
+<tr><td>
+
+[checkContainment(a, b)](./core.checkcontainment_1.md)
+
+
+</td><td>
+
+Prove containment between two string-domain languages.
+
+
+</td></tr>
+<tr><td>
+
+[checkContainment(a, b)](./core.checkcontainment_2.md)
+
+
+</td><td>
+
+Prove containment from a path language to a string language.
+
+
+</td></tr>
+<tr><td>
+
+[checkContainment(a, b)](./core.checkcontainment_3.md)
+
+
+</td><td>
+
+Prove containment from a string language to a path language.
+
+
+</td></tr>
+<tr><td>
+
+[checkContainment(a, b)](./core.checkcontainment_4.md)
+
+
+</td><td>
+
+Prove containment for any compiled-language pair using exact character-language operations.
 
 
 </td></tr>
@@ -157,6 +254,30 @@ Find the common prefix path between two paths.
 Compile a pattern to an efficient matching form.
 
 The compiled pattern includes: - Original source and AST for debugging/analysis - Quick-reject filters for fast path elimination - Segment automaton for full matching - Depth constraints for optimization
+
+
+</td></tr>
+<tr><td>
+
+[compileRegex(pattern, options)](./core.compileregex.md)
+
+
+</td><td>
+
+Compile a parsed regular expression into a character-level language.
+
+A direct `string | RegExp` overload is also provided as a convenience; the parsed form is the canonical API and keeps validation reusable by callers that want to inspect or cache patterns before compilation.
+
+
+</td></tr>
+<tr><td>
+
+[compileRegex(input, options)](./core.compileregex_1.md)
+
+
+</td><td>
+
+Parse and compile a regex source or native RegExp in one step.
 
 
 </td></tr>
@@ -238,6 +359,15 @@ If the automaton is non-empty, returns a path (sequence of segments) that leads 
 </td></tr>
 <tr><td>
 
+[findWitness(automaton)](./core.findwitness_1.md)
+
+
+</td><td>
+
+
+</td></tr>
+<tr><td>
+
 [getBasename(path)](./core.getbasename.md)
 
 
@@ -298,7 +428,7 @@ Get the minimum number of segments a pattern can match.
 
 </td><td>
 
-Determine if two patterns have any overlap.
+Determine whether two compiled languages accept at least one common input.
 
 
 </td></tr>
@@ -347,6 +477,15 @@ Check if path A is a prefix of path B (A is an ancestor directory of B).
 Check if an automaton's language is empty.
 
 Uses reachability analysis from the initial state to any accepting state.
+
+
+</td></tr>
+<tr><td>
+
+[isEmpty(automaton)](./core.isempty_1.md)
+
+
+</td><td>
 
 
 </td></tr>
@@ -420,6 +559,19 @@ Check if a path segment matches a segment pattern.
 </td></tr>
 <tr><td>
 
+[matchString(input, pattern)](./core.matchstring.md)
+
+
+</td><td>
+
+Test a raw string against a compiled regular-expression pattern.
+
+Unlike `matchPath`<!-- -->, this function does not normalize or split the input; slash characters, spaces, and newlines remain ordinary input characters. The compiled language already contains the selected search/full boundary semantics.
+
+
+</td></tr>
+<tr><td>
+
 [normalizePath(path, context)](./core.normalizepath.md)
 
 
@@ -439,6 +591,19 @@ Handles: - \~ expansion to home directory - Relative path resolution against cwd
 </td><td>
 
 Parse a pattern string into an AST.
+
+
+</td></tr>
+<tr><td>
+
+[parseRegex(input, options)](./core.parseregex.md)
+
+
+</td><td>
+
+Parse and validate a raw-string regular expression.
+
+The parser deliberately validates the language boundary before compilation: unsupported JavaScript features must not become opaque predicates in the finite-automaton backend.
 
 
 </td></tr>
@@ -468,6 +633,39 @@ The result matches paths that do NOT match the input pattern. L(result) = Σ\* -
 </td></tr>
 <tr><td>
 
+[patternComplement(a)](./core.patterncomplement_1.md)
+
+
+</td><td>
+
+Complement a path language within the canonical path universe.
+
+
+</td></tr>
+<tr><td>
+
+[patternComplement(a)](./core.patterncomplement_2.md)
+
+
+</td><td>
+
+Complement a string language within the complete string universe.
+
+
+</td></tr>
+<tr><td>
+
+[patternComplement(a)](./core.patterncomplement_3.md)
+
+
+</td><td>
+
+Complement a compiled language while preserving its domain.
+
+
+</td></tr>
+<tr><td>
+
 [patternDifference(a, b)](./core.patterndifference.md)
 
 
@@ -476,6 +674,39 @@ The result matches paths that do NOT match the input pattern. L(result) = Σ\* -
 Compute the difference of two patterns.
 
 The result matches paths that match a but NOT b. L(result) = L(a) - L(b) = L(a) ∩ L(¬b)
+
+
+</td></tr>
+<tr><td>
+
+[patternDifference(a, b)](./core.patterndifference_1.md)
+
+
+</td><td>
+
+Subtract any compiled language from a path language.
+
+
+</td></tr>
+<tr><td>
+
+[patternDifference(a, b)](./core.patterndifference_2.md)
+
+
+</td><td>
+
+Subtract any compiled language from a string language.
+
+
+</td></tr>
+<tr><td>
+
+[patternDifference(a, b)](./core.patterndifference_3.md)
+
+
+</td><td>
+
+Subtract the right language from the left while preserving the left operand's domain.
 
 
 </td></tr>
@@ -494,6 +725,50 @@ The result matches paths that match BOTH input patterns. L(result) = L(a) ∩ L(
 </td></tr>
 <tr><td>
 
+[patternIntersect(a, b)](./core.patternintersect_1.md)
+
+
+</td><td>
+
+Intersect a path language with any compiled language.
+
+
+</td></tr>
+<tr><td>
+
+[patternIntersect(a, b)](./core.patternintersect_2.md)
+
+
+</td><td>
+
+Intersect any compiled language with a path language.
+
+
+</td></tr>
+<tr><td>
+
+[patternIntersect(a, b)](./core.patternintersect_3.md)
+
+
+</td><td>
+
+Intersect two string languages.
+
+
+</td></tr>
+<tr><td>
+
+[patternIntersect(a, b)](./core.patternintersect_4.md)
+
+
+</td><td>
+
+Intersect any two compiled languages through their normalized character automata.
+
+
+</td></tr>
+<tr><td>
+
 [patternUnion(a, b)](./core.patternunion.md)
 
 
@@ -502,6 +777,50 @@ The result matches paths that match BOTH input patterns. L(result) = L(a) ∩ L(
 Compute the union of two patterns.
 
 The result matches paths that match EITHER input pattern. L(result) = L(a) ∪ L(b)
+
+
+</td></tr>
+<tr><td>
+
+[patternUnion(a, b)](./core.patternunion_1.md)
+
+
+</td><td>
+
+Unite a string language with any compiled language.
+
+
+</td></tr>
+<tr><td>
+
+[patternUnion(a, b)](./core.patternunion_2.md)
+
+
+</td><td>
+
+Unite any compiled language with a string language.
+
+
+</td></tr>
+<tr><td>
+
+[patternUnion(a, b)](./core.patternunion_3.md)
+
+
+</td><td>
+
+Unite two path languages.
+
+
+</td></tr>
+<tr><td>
+
+[patternUnion(a, b)](./core.patternunion_4.md)
+
+
+</td><td>
+
+Unite any two compiled languages through their normalized character automata.
 
 
 </td></tr>
@@ -534,7 +853,7 @@ Build a RegExp from a segment pattern for automaton transitions.
 
 </td><td>
 
-Get a human-readable summary of the relationship between patterns.
+Get a human-readable summary of a compiled-language relationship.
 
 
 </td></tr>
@@ -616,6 +935,19 @@ A state in the segment automaton.
 </td></tr>
 <tr><td>
 
+[CharacterAutomaton](./core.characterautomaton.md)
+
+
+</td><td>
+
+An immutable, opaque finite automaton over character values.
+
+The default alphabet is JavaScript UTF-16 code units (`0x0000` through `0xffff`<!-- -->). `nodeCount` is informational and is not a stable serialization format.
+
+
+</td></tr>
+<tr><td>
+
 [CharClassSegment](./core.charclasssegment.md)
 
 
@@ -638,6 +970,19 @@ A character range within a character class.
 </td></tr>
 <tr><td>
 
+[CompiledComputedPattern](./core.compiledcomputedpattern.md)
+
+
+</td><td>
+
+A compiled language produced by applying set operations to other patterns.
+
+Computed languages retain their operand provenance for diagnostics, while their exact automaton remains the only semantic authority.
+
+
+</td></tr>
+<tr><td>
+
 [CompiledPattern](./core.compiledpattern.md)
 
 
@@ -646,6 +991,17 @@ A character range within a character class.
 A compiled pattern ready for efficient matching.
 
 Patterns are compiled to a form optimized for: 1. Fast rejection of non-matching paths 2. Minimal backtracking during matching 3. Support for containment analysis
+
+
+</td></tr>
+<tr><td>
+
+[CompiledRegexPattern](./core.compiledregexpattern.md)
+
+
+</td><td>
+
+A compiled regular expression over complete raw strings.
 
 
 </td></tr>
@@ -662,12 +1018,23 @@ A segment composed of multiple parts (literal + wildcard + charclass).
 </td></tr>
 <tr><td>
 
-[ContainmentExplanation](./core.containmentexplanation.md)
+[ContainmentExplanationBase](./core.containmentexplanationbase.md)
 
 
 </td><td>
 
-Structured explanation of why two patterns have a particular relationship. Provides sufficient data for downstream systems to generate human-readable explanations.
+Properties shared by every domain-aware containment explanation.
+
+
+</td></tr>
+<tr><td>
+
+[ContainmentProof](./core.containmentproof.md)
+
+
+</td><td>
+
+Exact automaton facts underlying a containment classification.
 
 
 </td></tr>
@@ -767,6 +1134,28 @@ Transition on an exact segment match.
 </td></tr>
 <tr><td>
 
+[MixedContainmentExplanation](./core.mixedcontainmentexplanation.md)
+
+
+</td><td>
+
+Exact witness-based explanation for a path/string comparison.
+
+
+</td></tr>
+<tr><td>
+
+[PathContainmentExplanation](./core.pathcontainmentexplanation.md)
+
+
+</td><td>
+
+Structural explanation for two path-domain patterns.
+
+
+</td></tr>
+<tr><td>
+
 [PathContext](./core.pathcontext.md)
 
 
@@ -807,7 +1196,7 @@ Provides comprehensive data for understanding how two patterns relate, including
 
 </td><td>
 
-A human-readable description of a set of paths.
+A human-readable description of a compiled-language set.
 
 
 </td></tr>
@@ -841,6 +1230,50 @@ Comparison of required path prefixes.
 </td><td>
 
 Quick rejection filters for fast path elimination.
+
+
+</td></tr>
+<tr><td>
+
+[RegexCompileOptions](./core.regexcompileoptions.md)
+
+
+</td><td>
+
+Options used while compiling a parsed regular expression.
+
+
+</td></tr>
+<tr><td>
+
+[RegexDirectCompileOptions](./core.regexdirectcompileoptions.md)
+
+
+</td><td>
+
+Parse and automaton options accepted when compiling a regex input directly.
+
+
+</td></tr>
+<tr><td>
+
+[RegexParseOptions](./core.regexparseoptions.md)
+
+
+</td><td>
+
+Options used while parsing a regular-expression source.
+
+
+</td></tr>
+<tr><td>
+
+[RegexPattern](./core.regexpattern.md)
+
+
+</td><td>
+
+A validated regular-expression source ready for compilation.
 
 
 </td></tr>
@@ -891,6 +1324,17 @@ Describes what a pattern allows at a segment position.
 </td><td>
 
 A sequence of path segments (the most common case).
+
+
+</td></tr>
+<tr><td>
+
+[StringContainmentExplanation](./core.stringcontainmentexplanation.md)
+
+
+</td><td>
+
+Exact witness-based explanation for two raw-string languages.
 
 
 </td></tr>
@@ -1016,12 +1460,67 @@ A transition in the segment automaton.
 </td></tr>
 <tr><td>
 
+[CompiledLanguage](./core.compiledlanguage.md)
+
+
+</td><td>
+
+Any compiled language supported by high-level set operations.
+
+
+</td></tr>
+<tr><td>
+
+[CompiledPathLanguage](./core.compiledpathlanguage.md)
+
+
+</td><td>
+
+Any path-domain compiled language accepted by [matchPath()](./core.matchpath.md)<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[CompiledStringPattern](./core.compiledstringpattern.md)
+
+
+</td><td>
+
+Any string-domain compiled language accepted by [matchString()](./core.matchstring.md)<!-- -->.
+
+
+</td></tr>
+<tr><td>
+
+[ContainmentExplanation](./core.containmentexplanation.md)
+
+
+</td><td>
+
+Domain-discriminated containment explanation.
+
+
+</td></tr>
+<tr><td>
+
 [ContainmentFailureReason](./core.containmentfailurereason.md)
 
 
 </td><td>
 
 Categories of reasons why containment may fail. Used to provide structured explanation data.
+
+
+</td></tr>
+<tr><td>
+
+[PatternDomain](./core.patterndomain.md)
+
+
+</td><td>
+
+The input universe in which a compiled language is interpreted.
 
 
 </td></tr>
@@ -1049,12 +1548,45 @@ A node in the pattern AST. Patterns are sequences of segments or alternations.
 </td></tr>
 <tr><td>
 
+[PatternOperation](./core.patternoperation.md)
+
+
+</td><td>
+
+Set operation that produced a computed language.
+
+
+</td></tr>
+<tr><td>
+
 [PatternRelationship](./core.patternrelationship.md)
 
 
 </td><td>
 
 Describes the relationship between two pattern sets.
+
+
+</td></tr>
+<tr><td>
+
+[RegexInput](./core.regexinput.md)
+
+
+</td><td>
+
+Input accepted by the raw-string regex parser.
+
+
+</td></tr>
+<tr><td>
+
+[RegexMatchMode](./core.regexmatchmode.md)
+
+
+</td><td>
+
+Matching boundary behavior for a raw-string regular expression.
 
 
 </td></tr>

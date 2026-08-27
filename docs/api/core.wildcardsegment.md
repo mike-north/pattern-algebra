@@ -11,7 +11,7 @@ Compiles to a regex pattern for the segment.
 **Signature:**
 
 ```typescript
-export interface WildcardSegment 
+export interface WildcardSegment
 ```
 
 ## Example

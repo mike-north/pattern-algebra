@@ -9,7 +9,7 @@ A witness path that demonstrates a containment property.
 **Signature:**
 
 ```typescript
-export interface WitnessPath 
+export interface WitnessPath
 ```
 
 ## Properties

@@ -1,13 +1,14 @@
 # @pattern-algebra/core
 
-A TypeScript library for path pattern algebra - parsing, compiling, matching, and performing set operations on glob patterns. Designed for policy systems, build tools, and any application that needs to reason about path patterns mathematically.
+A TypeScript library for exact set algebra over glob path patterns and JavaScript-compatible regular-expression string languages. Designed for policy systems, safety tooling, build tools, and applications that need provable containment, overlap, and disjointness results.
 
 ## Features
 
 - **Pattern Parsing**: Parse glob patterns with support for `*`, `**`, `?`, `[...]`, `{a,b}`, and negation
+- **Regex Input**: Parse and compile regular expressions over arbitrary raw strings
 - **Pattern Matching**: Efficiently match file paths against compiled patterns
-- **Pattern Algebra**: Perform set operations (intersection, union, complement, difference) on patterns
-- **Containment Checking**: Determine if one pattern contains, overlaps with, or is disjoint from another
+- **Exact Algebra**: Perform intersection, union, complement, and difference with symbolic character automata
+- **Exact Containment**: Prove subset, equality, overlap, and disjointness and return validated witnesses
 - **Path Utilities**: Normalize paths, extract segments, and perform common path operations
 - **Type-Safe**: Written in TypeScript with comprehensive type definitions
 
@@ -63,6 +64,66 @@ const result = checkContainment(compilePattern(parsePattern('src/index.ts')), co
 result.isSubset // true
 result.relationship // 'subset'
 ```
+
+## Regular-expression string languages
+
+Regex patterns operate on raw JavaScript strings. Unlike glob patterns, they do not normalize paths or treat `/` specially.
+
+```typescript
+import { checkContainment, compileRegex, matchString, parseRegex } from '@pattern-algebra/core'
+
+const comments = compileRegex(parseRegex(/gh\s+api\b.*\/pulls\/\d+\/comments/))
+
+matchString('gh api repos/acme/widgets/pulls/42/comments', comments) // true
+matchString('gh api repos/acme/widgets/pulls/not-a-number/comments', comments) // false
+
+const specific = compileRegex(/^test-spec\.js$/)
+const general = compileRegex(/^test-.*\.js$/)
+checkContainment(specific, general).relationship // 'subset'
+```
+
+`parseRegex()` accepts regex source text or a `RegExp`. Source strings are not slash-delimited literals: pass `'foo'`, not `'/foo/'`. `compileRegex()` also accepts either input directly as a convenience.
+
+### Match boundaries
+
+- `matchMode: 'search'` is the default and matches native stateless `RegExp.test()` behavior.
+- `matchMode: 'full'` requires the expression to consume the complete input.
+- Outer `^` and `$` anchors constrain search mode. Internal or branch-local anchors are rejected.
+
+```typescript
+const search = compileRegex('api')
+const full = compileRegex('api', { matchMode: 'full' })
+
+matchString('gh api', search) // true
+matchString('gh api', full) // false
+```
+
+### Supported regex dialect
+
+The initial dialect supports literals, standard escapes, dot, character classes, groups, named groups, alternation, bounded and unbounded quantifiers, outer anchors, exactly eliminable word boundaries, and the `i` and `s` flags. Named and unnamed captures are matching syntax only; captures do not appear in algebra results.
+
+The compiler rejects constructs that cannot be represented by the supported finite-automaton pipeline:
+
+- lookahead and lookbehind;
+- numeric and named backreferences;
+- inline modifiers;
+- internal or branch-local anchors and residual assertions;
+- the `g`, `y`, `m`, `u`, and `v` flags.
+
+Malformed syntax throws `RegexPatternError` with `code: 'INVALID_REGEX'`. Unsupported syntax throws the same typed error with `code: 'BANNED_FEATURE'` and a source `position` when available. Automaton construction is limited to 10,000 nodes by default; `maxStates` can lower or raise that budget, and a limit failure throws `AutomatonLimitError` with `code: 'DFA_STATE_LIMIT'`.
+
+### Path and string domains
+
+Compiled globs have `domain: 'path'`; compiled regexes have `domain: 'string'`. Mixed set operations use canonical leading-slash paths for the path operand:
+
+- intersection is path-domain if either operand is path-domain;
+- union is string-domain if either operand is string-domain;
+- difference keeps the left operand's domain;
+- complement stays in the operand's domain and path complements are restricted to canonical paths.
+
+Use `matchPath()` for path-domain results and `matchString()` for string-domain results. TypeScript rejects the wrong matcher. `checkContainment()` and `analyzePatterns()` accept any two compiled languages and return explanations discriminated as `path`, `string`, or `mixed`.
+
+Every set operation returns a `CompiledComputedPattern`. Its `language` handle is the sole semantic representation, while `operation` and `operands` retain provenance. Parsed glob ASTs, quick-reject filters, and the deprecated segment automaton remain available only on values returned directly by `compilePattern()`; computed results never fabricate those source-only fields.
 
 ## Pattern Syntax
 
@@ -195,6 +256,23 @@ const pattern = compilePattern(parsePattern('src/**/*.ts'))
 // Pattern is now ready for matching
 ```
 
+### Regex parsing and compilation
+
+#### `parseRegex(source: string | RegExp, options?): RegexPattern`
+
+Validates supported regex syntax and records `flags` plus `matchMode` without compiling an automaton.
+
+#### `compileRegex(pattern: RegexPattern, options?): CompiledRegexPattern`
+
+Compiles a parsed regex into an exact raw-string language. As a convenience, `compileRegex()` also accepts a source string or `RegExp` directly.
+
+```typescript
+import { compileRegex, parseRegex } from '@pattern-algebra/core'
+
+const parsed = parseRegex(/error:\s+\d+/i)
+const compiled = compileRegex(parsed, { maxStates: 20_000 })
+```
+
 ### Matching
 
 #### `matchPath(path: string, pattern: CompiledPattern): boolean`
@@ -211,6 +289,15 @@ matchPath('/lib/index.ts', pattern) // false
 ```
 
 **Note:** Paths should be normalized (use forward slashes, no leading `./`). Use `normalizePath()` if needed.
+
+#### `matchString(input: string, pattern: CompiledStringPattern): boolean`
+
+Matches a raw string without normalization, segmentation, or stateful `RegExp` flags.
+
+```typescript
+const pattern = compileRegex(/error:\s+\d+/i)
+matchString('prefix ERROR: 42 suffix', pattern) // true
+```
 
 ### Path Utilities
 
@@ -273,7 +360,7 @@ segmentsToPath(['src', 'lib', 'index.ts']) // 'src/lib/index.ts'
 
 ### Pattern Algebra (Set Operations)
 
-#### `patternIntersect(a: CompiledPattern, b: CompiledPattern): CompiledPattern`
+#### `patternIntersect(a: CompiledLanguage, b: CompiledLanguage): CompiledComputedPattern`
 
 Creates a pattern matching paths that match BOTH input patterns.
 
@@ -289,7 +376,7 @@ matchPath('/lib/index.ts', srcTsFiles) // false (only matches tsFiles)
 matchPath('/src/index.js', srcTsFiles) // false (only matches srcFiles)
 ```
 
-#### `patternUnion(a: CompiledPattern, b: CompiledPattern): CompiledPattern`
+#### `patternUnion(a: CompiledLanguage, b: CompiledLanguage): CompiledComputedPattern`
 
 Creates a pattern matching paths that match EITHER input pattern.
 
@@ -305,7 +392,7 @@ matchPath('/src/index.ts', scriptFiles) // true
 matchPath('/src/style.css', scriptFiles) // false
 ```
 
-#### `patternComplement(pattern: CompiledPattern): CompiledPattern`
+#### `patternComplement(pattern: CompiledLanguage): CompiledComputedPattern`
 
 Creates a pattern matching paths that do NOT match the input pattern.
 
@@ -321,7 +408,7 @@ matchPath('/src/index.test.ts', nonTestFiles) // false
 
 **Note:** Complement patterns may have infinite representations. Use with care.
 
-#### `patternDifference(a: CompiledPattern, b: CompiledPattern): CompiledPattern`
+#### `patternDifference(a: CompiledLanguage, b: CompiledLanguage): CompiledComputedPattern`
 
 Creates a pattern matching paths that match pattern A but NOT pattern B.
 
@@ -338,7 +425,7 @@ matchPath('/src/index.test.ts', nonTestTs) // false
 
 ### Containment Checking
 
-#### `checkContainment(a: CompiledPattern, b: CompiledPattern): ContainmentResult`
+#### `checkContainment(a: CompiledLanguage, b: CompiledLanguage): ContainmentResult`
 
 Determines the relationship between two patterns.
 
@@ -361,7 +448,7 @@ result.relationship // 'subset'
 - `'equal'` - Patterns match exactly the same set of paths
 - `'subset'` - Pattern A matches a subset of pattern B's paths
 - `'superset'` - Pattern A matches a superset of pattern B's paths
-- `'overlap'` - Patterns have some common paths but neither contains the other
+- `'overlapping'` - Languages have common inputs but neither contains the other
 - `'disjoint'` - Patterns have no common paths
 
 #### `areEquivalent(a: CompiledPattern, b: CompiledPattern): boolean`
@@ -403,28 +490,26 @@ const lib = compilePattern(parsePattern('lib/**'))
 areDisjoint(src, lib) // true (different directories)
 ```
 
-#### `analyzePatterns(patterns: CompiledPattern[]): PatternAnalysis`
+#### `analyzePatterns(a: CompiledLanguage, b: CompiledLanguage): PatternAnalysis`
 
 Analyzes multiple patterns to find overlaps, redundancies, and gaps.
 
 ```typescript
 import { parsePattern, compilePattern, analyzePatterns } from '@pattern-algebra/core'
 
-const patterns = [
-  compilePattern(parsePattern('src/**/*.ts')),
-  compilePattern(parsePattern('src/**/*.js')),
-  compilePattern(parsePattern('lib/**')),
-]
+const typescript = compilePattern(parsePattern('src/**/*.ts'))
+const source = compilePattern(parsePattern('src/**'))
+const analysis = analyzePatterns(typescript, source)
 
-const analysis = analyzePatterns(patterns)
-// Returns detailed analysis of pattern relationships
+analysis.intersection.isEmpty // false
+analysis.aMinusB.isEmpty // true
 ```
 
 ## Advanced Usage
 
 ### Working with Automata
 
-For advanced use cases, you can work directly with the underlying automaton operations:
+Compiled values expose an opaque `language` handle used by exact matching and high-level algebra. The older segment-automaton fields and functions remain available for compatibility, but they are not the semantic authority for containment or mixed regex/glob operations:
 
 ```typescript
 import {
@@ -441,7 +526,7 @@ import {
 
 const pattern = compilePattern(parsePattern('src/**/*.ts'))
 
-// Build NFA (Non-deterministic Finite Automaton)
+// Legacy compatibility: build a segment NFA
 const nfa = buildAutomaton(pattern.ast)
 
 // Convert to DFA for faster matching
@@ -452,14 +537,14 @@ const empty = compilePattern(parsePattern('*.{js,ts}'))
 const intersection = intersect(empty.automaton, compilePattern(parsePattern('*.css')).automaton)
 isEmpty(intersection) // true (no files can be both .js/.ts AND .css)
 
-// Find a witness path (example matching path)
-const witness = findWitness(pattern.automaton)
-// Returns a path that matches the pattern, or null if none exists
+// Exact witness from the character language
+const witness = findWitness(pattern.language)
+// Returns a matching canonical path, or undefined if the language is empty
 ```
 
 ### Quick Reject Filters
 
-Compiled patterns include quick-reject filters for fast path elimination:
+Source glob patterns retain conservative quick-reject metadata for compatibility and diagnostics:
 
 ```typescript
 import { compilePattern, parsePattern, applyQuickReject } from '@pattern-algebra/core'
@@ -468,14 +553,16 @@ const pattern = compilePattern(parsePattern('src/**/*.ts'))
 
 // Quick check before full automaton matching
 const path = '/lib/index.js'
-if (applyQuickReject(path, pattern.quickReject)) {
-  // Path rejected - definitely doesn't match
+if (!applyQuickReject(path, pattern.quickReject)) {
+  // Definitely cannot match this positive source glob.
 } else {
-  // Path might match - use full matching
+  // Might match; use matchPath() for the exact answer.
 }
 ```
 
-Quick reject checks:
+`matchPath()` intentionally relies on the exact character language rather than this metadata. Negated patterns do not publish positive quick-reject constraints, and globstar minimum-length constraints are omitted so the filter remains conservative.
+
+Quick-reject metadata can include:
 
 - Minimum/maximum segment count
 - Required file extensions
@@ -542,20 +629,20 @@ if (result.relationship === 'subset') {
 
 ## How It Works
 
-@pattern-algebra/core uses segment-level automata to efficiently represent and operate on path patterns:
+@pattern-algebra/core uses one exact symbolic character-automaton backend for glob and regex languages:
 
-1. **Parsing**: Patterns are parsed into an Abstract Syntax Tree (AST)
-2. **Compilation**: The AST is compiled into a Non-deterministic Finite Automaton (NFA) that operates on path segments (not characters)
-3. **Matching**: Paths are split into segments and matched against the NFA
-4. **Set Operations**: Automata are combined using standard automaton operations (intersection, union, complement)
-5. **Containment**: Patterns are determinized into DFAs and compared to determine subset/superset relationships
+1. **Parsing**: Glob and regex inputs are validated into syntax-specific representations.
+2. **Lowering**: Globs become regex-shaped character languages over canonical leading-slash paths; regexes remain raw-string languages.
+3. **Compilation**: `refa` builds immutable UTF-16 DFAs behind a project-owned opaque handle.
+4. **Matching and algebra**: Matching, union, intersection, complement, and difference all use those exact languages.
+5. **Containment**: `A ⊆ B` is proved by checking whether `A \ B` is empty; witnesses come from the same difference/intersection automata.
 
 ### Performance Optimizations
 
-- **Lazy Determinization**: DFAs are only constructed when needed for containment checking
-- **Quick Reject Filters**: Fast pre-filtering eliminates non-matching paths without full automaton traversal
-- **Segment-Level Operations**: Operating on path segments (not characters) reduces state space
-- **Epsilon Transition Elimination**: NFA-to-DFA conversion eliminates epsilon transitions for faster matching
+- **Symbolic character sets**: Transitions represent ranges rather than enumerating all UTF-16 values.
+- **Immutable operations**: Algebra never mutates a caller's compiled language.
+- **Bounded construction**: Parser and automaton node budgets fail closed with structured errors.
+- **Conservative metadata**: Legacy glob filters remain optional optimizations and never decide exact results.
 
 ## License
 

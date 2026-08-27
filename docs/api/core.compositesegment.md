@@ -9,7 +9,7 @@ A segment composed of multiple parts (literal + wildcard + charclass).
 **Signature:**
 
 ```typescript
-export interface CompositeSegment 
+export interface CompositeSegment
 ```
 
 ## Example

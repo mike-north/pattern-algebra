@@ -4,12 +4,12 @@
 
 ## areDisjoint() function
 
-Determine if two patterns are disjoint (no common paths).
+Determine whether two compiled languages accept no common inputs.
 
 **Signature:**
 
 ```typescript
-export declare function areDisjoint(a: CompiledPattern, b: CompiledPattern): boolean;
+export declare function areDisjoint(a: CompiledLanguage, b: CompiledLanguage): boolean;
 ```
 
 ## Parameters
@@ -37,12 +37,10 @@ a
 
 </td><td>
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledLanguage](./core.compiledlanguage.md)
 
 
 </td><td>
-
-First pattern
 
 
 </td></tr>
@@ -53,12 +51,10 @@ b
 
 </td><td>
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledLanguage](./core.compiledlanguage.md)
 
 
 </td><td>
-
-Second pattern
 
 
 </td></tr>
@@ -67,6 +63,4 @@ Second pattern
 **Returns:**
 
 boolean
-
-true if patterns have no paths in common
 

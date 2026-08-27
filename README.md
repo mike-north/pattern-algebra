@@ -1,6 +1,6 @@
 # Pattern Algebra
 
-A TypeScript library for path pattern algebra — parsing, compiling, matching, and performing set operations on glob patterns.
+A TypeScript library for exact set algebra over glob path patterns and regular-expression string languages.
 
 ## Packages
 
@@ -18,7 +18,14 @@ pnpm add pattern-algebra
 ```
 
 ```typescript
-import { parsePattern, compilePattern, matchPath, checkContainment } from '@pattern-algebra/core'
+import {
+  checkContainment,
+  compilePattern,
+  compileRegex,
+  matchPath,
+  matchString,
+  parsePattern,
+} from '@pattern-algebra/core'
 
 // Parse and compile a pattern
 const pattern = compilePattern(parsePattern('src/**/*.ts'))
@@ -31,6 +38,10 @@ matchPath('/lib/index.ts', pattern) // false
 const specific = compilePattern(parsePattern('src/index.ts'))
 const general = compilePattern(parsePattern('src/*.ts'))
 checkContainment(specific, general).isSubset // true
+
+// Compile a JavaScript-compatible regex over raw strings
+const command = compileRegex(/gh\s+api\b.*\/pulls\/\d+\/comments/)
+matchString('gh api repos/acme/widgets/pulls/42/comments', command) // true
 ```
 
 See the [@pattern-algebra/core README](./packages/core/README.md) for full documentation.

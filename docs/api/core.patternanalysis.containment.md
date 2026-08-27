@@ -9,5 +9,5 @@ Full containment result with explanation
 **Signature:**
 
 ```typescript
-readonly containment: ContainmentResult;
+readonly containment: ContainmentResult<TExplanation>;
 ```

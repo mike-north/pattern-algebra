@@ -9,7 +9,7 @@ A state in the segment automaton.
 **Signature:**
 
 ```typescript
-export interface AutomatonState 
+export interface AutomatonState
 ```
 
 ## Properties

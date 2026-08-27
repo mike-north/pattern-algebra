@@ -9,7 +9,7 @@ Epsilon transition (no input consumed). Used for NFA construction and alternatio
 **Signature:**
 
 ```typescript
-export interface EpsilonTransition 
+export interface EpsilonTransition
 ```
 
 ## Properties

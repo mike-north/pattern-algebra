@@ -9,7 +9,7 @@ A character class like \[a-z\] or \[!0-9\].
 **Signature:**
 
 ```typescript
-export interface CharClassSegment 
+export interface CharClassSegment
 ```
 
 ## Properties

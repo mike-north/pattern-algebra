@@ -4,7 +4,7 @@
 
 ## CompiledPattern.quickReject property
 
-Quick-reject filters applied before full matching. If any filter fails, the path definitely doesn't match.
+Conservative source-glob constraints retained for diagnostics and compatibility.
 
 **Signature:**
 

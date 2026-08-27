@@ -9,7 +9,7 @@ A character range within a character class.
 **Signature:**
 
 ```typescript
-export interface CharRange 
+export interface CharRange
 ```
 
 ## Properties

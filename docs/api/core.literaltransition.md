@@ -9,7 +9,7 @@ Transition on an exact segment match.
 **Signature:**
 
 ```typescript
-export interface LiteralTransition 
+export interface LiteralTransition
 ```
 
 ## Properties

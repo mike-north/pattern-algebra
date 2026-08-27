@@ -4,12 +4,12 @@
 
 ## PatternDescription interface
 
-A human-readable description of a set of paths.
+A human-readable description of a compiled-language set.
 
 **Signature:**
 
 ```typescript
-export interface PatternDescription 
+export interface PatternDescription
 ```
 
 ## Properties
@@ -73,7 +73,7 @@ readonly string\[\]
 
 </td><td>
 
-_(Optional)_ Example paths from this set (if non-empty)
+_(Optional)_ Example inputs from this set (if non-empty)
 
 
 </td></tr>

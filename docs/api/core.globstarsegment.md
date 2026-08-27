@@ -9,7 +9,7 @@ The \*\* globstar - matches zero or more complete segments.
 **Signature:**
 
 ```typescript
-export interface GlobstarSegment 
+export interface GlobstarSegment
 ```
 
 ## Properties

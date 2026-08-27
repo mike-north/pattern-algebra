@@ -24,9 +24,9 @@ Description
 
 </td><td>
 
-Path Pattern Language Library
+Exact Glob and Regex Language Algebra
 
-A library for parsing, compiling, matching, and comparing path patterns (globs and restricted regexes). Designed for downstream use by policy systems.
+Parse, compile, match, and compare glob paths and supported JavaScript regular expressions with exact finite-automaton set operations.
 
 
 </td></tr>
