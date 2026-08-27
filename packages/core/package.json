@@ -1,9 +1,10 @@
 {
   "name": "@pattern-algebra/core",
-  "description": "TypeScript library for path pattern algebra - parsing, matching, and set operations on glob patterns",
+  "description": "Exact TypeScript algebra for glob path patterns and regular-expression string languages",
   "version": "0.1.0",
   "author": "Mike North <michael.north@gmail.com>",
   "dependencies": {
+    "@eslint-community/regexpp": "^4.12.2",
     "refa": "^0.12.1"
   },
   "devDependencies": {

@@ -1,21 +1,26 @@
 /**
- * Exact path-language containment checking.
+ * Exact compiled-language containment checking.
  * @packageDocumentation
  */
 
 import type {
   AnchoringComparison,
+  CompiledLanguage,
   CompiledPathLanguage,
   CompiledPattern,
+  CompiledStringPattern,
+  ContainmentExplanation,
   ContainmentFailureReason,
   ContainmentProof,
   ContainmentResult,
   DepthComparison,
+  MixedContainmentExplanation,
   PathContainmentExplanation,
   PatternRelationship,
   PrefixComparison,
   SegmentComparisonEntry,
   SegmentConstraint,
+  StringContainmentExplanation,
   StructuralDifferences,
   SuffixComparison,
   WitnessPath,
@@ -29,21 +34,57 @@ import {
 } from '../language'
 
 /**
- * Prove the containment relationship between two compiled path languages.
+ * Prove the containment relationship between two compiled languages.
  *
  * A is a subset of B exactly when `A \ B` is empty. The reverse difference
  * proves superset/equality, while intersection emptiness proves disjointness.
  * No result is inferred from a finite sample corpus.
  *
- * @param a - First compiled path language.
- * @param b - Second compiled path language.
- * @returns Exact relationship, counterexamples, and path-domain explanation.
+ * @param a - First compiled language.
+ * @param b - Second compiled language.
+ * @returns Exact relationship, counterexamples, and domain-aware explanation.
  * @public
  */
 export function checkContainment(
   a: CompiledPathLanguage,
   b: CompiledPathLanguage,
-): ContainmentResult<PathContainmentExplanation> {
+): ContainmentResult<PathContainmentExplanation>
+/**
+ * Prove containment between two string-domain languages.
+ * @param a - First string language.
+ * @param b - Second string language.
+ * @returns Exact result with a string-domain explanation.
+ * @public
+ */
+export function checkContainment(
+  a: CompiledStringPattern,
+  b: CompiledStringPattern,
+): ContainmentResult<StringContainmentExplanation>
+/**
+ * Prove containment from a path language to a string language.
+ * @param a - First, path-domain language.
+ * @param b - Second, string-domain language.
+ * @returns Exact result with a mixed-domain explanation.
+ * @public
+ */
+export function checkContainment(
+  a: CompiledPathLanguage,
+  b: CompiledStringPattern,
+): ContainmentResult<MixedContainmentExplanation>
+/**
+ * Prove containment from a string language to a path language.
+ * @param a - First, string-domain language.
+ * @param b - Second, path-domain language.
+ * @returns Exact result with a mixed-domain explanation.
+ * @public
+ */
+export function checkContainment(
+  a: CompiledStringPattern,
+  b: CompiledPathLanguage,
+): ContainmentResult<MixedContainmentExplanation>
+/** Prove containment for any compiled-language pair using exact character-language operations. @public */
+export function checkContainment(a: CompiledLanguage, b: CompiledLanguage): ContainmentResult
+export function checkContainment(a: CompiledLanguage, b: CompiledLanguage): ContainmentResult {
   const aMinusB = characterDifference(a.language, b.language)
   const bMinusA = characterDifference(b.language, a.language)
   const intersection = characterIntersection(a.language, b.language)
@@ -79,20 +120,14 @@ export function checkContainment(
 
 /** Classify exact emptiness facts into the public relationship vocabulary. */
 function classifyRelationship(isSubset: boolean, isSuperset: boolean, hasOverlap: boolean): PatternRelationship {
-  if (isSubset && isSuperset) {
-    return 'equal'
-  }
-  if (isSubset) {
-    return 'subset'
-  }
-  if (isSuperset) {
-    return 'superset'
-  }
+  if (isSubset && isSuperset) return 'equal'
+  if (isSubset) return 'subset'
+  if (isSuperset) return 'superset'
   return hasOverlap ? 'overlapping' : 'disjoint'
 }
 
 /** Check whether a path language retains parsed source-glob metadata. */
-function isSourcePathPattern(pattern: CompiledPathLanguage): pattern is CompiledPattern {
+function isSourcePathPattern(pattern: CompiledLanguage): pattern is CompiledPattern {
   return 'ast' in pattern && 'quickReject' in pattern
 }
 
@@ -101,8 +136,8 @@ function isSourcePathPattern(pattern: CompiledPathLanguage): pattern is Compiled
  * table before exposing them. This guards against adapter/witness regressions.
  */
 function buildValidatedWitnesses(
-  a: CompiledPathLanguage,
-  b: CompiledPathLanguage,
+  a: CompiledLanguage,
+  b: CompiledLanguage,
   counterexample: string | undefined,
   reverseCounterexample: string | undefined,
   sharedWitness: string | undefined,
@@ -117,16 +152,14 @@ function buildValidatedWitnesses(
 /** Validate and append one optional witness. */
 function addWitness(
   witnesses: WitnessPath[],
-  a: CompiledPathLanguage,
-  b: CompiledPathLanguage,
+  a: CompiledLanguage,
+  b: CompiledLanguage,
   input: string | undefined,
   matchesA: boolean,
   matchesB: boolean,
   category: WitnessPath['category'],
 ): void {
-  if (input === undefined) {
-    return
-  }
+  if (input === undefined) return
 
   const actualA = testCharacterAutomaton(a.language, input)
   const actualB = testCharacterAutomaton(b.language, input)
@@ -136,15 +169,15 @@ function addWitness(
   witnesses.push({ path: input, matchesA, matchesB, category })
 }
 
-/** Build source-aware diagnostics around the exact path-language proof. */
+/** Build a source-aware path explanation or a witness-only domain explanation. */
 function buildExplanation(
-  a: CompiledPathLanguage,
-  b: CompiledPathLanguage,
+  a: CompiledLanguage,
+  b: CompiledLanguage,
   relationship: PatternRelationship,
   proof: ContainmentProof,
   witnesses: readonly WitnessPath[],
   counterexample: string | undefined,
-): PathContainmentExplanation {
+): ContainmentExplanation {
   if (isSourcePathPattern(a) && isSourcePathPattern(b)) {
     return {
       domain: 'path',
@@ -156,6 +189,9 @@ function buildExplanation(
       structuralDiffs: buildStructuralDifferences(a, b),
     }
   }
+
+  if (a.domain !== b.domain) return { domain: 'mixed', proof, witnesses }
+  if (a.domain === 'string') return { domain: 'string', proof, witnesses }
 
   // Computed path languages no longer have a faithful glob AST. Preserve the
   // path discriminant while explicitly marking structural diagnostics absent.
@@ -193,9 +229,7 @@ function determineFailureReasons(
   relationship: PatternRelationship,
   counterexample: string | undefined,
 ): readonly ContainmentFailureReason[] {
-  if (relationship === 'subset' || relationship === 'equal') {
-    return []
-  }
+  if (relationship === 'subset' || relationship === 'equal') return []
 
   const reasons: ContainmentFailureReason[] = []
   if (
@@ -217,9 +251,7 @@ function determineFailureReasons(
   ) {
     reasons.push('suffix_mismatch')
   }
-  if (counterexample !== undefined && reasons.length === 0) {
-    reasons.push('segment_mismatch')
-  }
+  if (counterexample !== undefined && reasons.length === 0) reasons.push('segment_mismatch')
   return reasons
 }
 
@@ -244,9 +276,7 @@ function buildSegmentComparison(a: CompiledPattern, b: CompiledPattern): readonl
 
 /** Read one approximate structural constraint from a source glob AST. */
 function getConstraintAtPosition(pattern: CompiledPattern, position: number): SegmentConstraint {
-  if (pattern.ast.root.type !== 'sequence') {
-    return { type: 'any', optional: true, repeatable: false }
-  }
+  if (pattern.ast.root.type !== 'sequence') return { type: 'any', optional: true, repeatable: false }
   const segment = pattern.ast.root.segments[position]
   if (!segment) {
     return pattern.isUnbounded
@@ -282,22 +312,12 @@ function describeCharClass(segment: import('../types').CharClassSegment): string
 
 /** Compare source constraints for diagnostics only; proofs use automata. */
 function isConstraintSubset(a: SegmentConstraint, b: SegmentConstraint): boolean {
-  if (b.type === 'any_sequence' || b.type === 'any') {
-    return true
-  }
-  if (a.type === 'any_sequence') {
-    return false
-  }
-  if (b.type === 'end') {
-    return a.type === 'end'
-  }
-  if (a.type === 'end') {
-    return false
-  }
+  if (b.type === 'any_sequence' || b.type === 'any') return true
+  if (a.type === 'any_sequence') return false
+  if (b.type === 'end') return a.type === 'end'
+  if (a.type === 'end') return false
   if (a.type === 'literal') {
-    if (b.type === 'literal') {
-      return a.literalValue === b.literalValue
-    }
+    if (b.type === 'literal') return a.literalValue === b.literalValue
     return b.type === 'wildcard'
   }
   return a.type === 'wildcard' && b.type === 'wildcard'
@@ -305,9 +325,7 @@ function isConstraintSubset(a: SegmentConstraint, b: SegmentConstraint): boolean
 
 /** Explain one approximate structural mismatch. */
 function describeConstraintDifference(a: SegmentConstraint, b: SegmentConstraint): string {
-  if (a.type === 'any_sequence' && b.type !== 'any_sequence') {
-    return 'A allows unlimited depth, B is bounded'
-  }
+  if (a.type === 'any_sequence' && b.type !== 'any_sequence') return 'A allows unlimited depth, B is bounded'
   if (a.type === 'literal' && b.type === 'literal' && a.literalValue !== b.literalValue) {
     return `A requires "${a.literalValue}", B requires "${b.literalValue}"`
   }
@@ -333,11 +351,9 @@ function buildDepthComparison(a: CompiledPattern, b: CompiledPattern): DepthComp
   const patternBMax = b.maxSegments ?? 'unbounded'
   const differ = a.minSegments !== b.minSegments || patternAMax !== patternBMax
   let explanation: string | undefined
-  if (a.isUnbounded && !b.isUnbounded) {
-    explanation = `A is unbounded, B is limited to ${patternBMax} segments`
-  } else if (!a.isUnbounded && b.isUnbounded) {
-    explanation = `A is limited to ${patternAMax} segments, B is unbounded`
-  } else if (a.minSegments !== b.minSegments) {
+  if (a.isUnbounded && !b.isUnbounded) explanation = `A is unbounded, B is limited to ${patternBMax} segments`
+  else if (!a.isUnbounded && b.isUnbounded) explanation = `A is limited to ${patternAMax} segments, B is unbounded`
+  else if (a.minSegments !== b.minSegments) {
     explanation = `A requires at least ${a.minSegments} segments, B requires ${b.minSegments}`
   }
   return { differ, patternAMin: a.minSegments, patternAMax, patternBMin: b.minSegments, patternBMax, explanation }

@@ -1,27 +1,27 @@
 import type { CompiledPattern } from './automaton'
 import type { CharacterAutomaton } from './language'
+import type { CompiledRegexPattern } from './regex'
 
 /** The input universe in which a compiled language is interpreted. @public */
-export type PatternDomain = 'path'
+export type PatternDomain = 'path' | 'string'
 
 /** Set operation that produced a computed language. @public */
 export type PatternOperation = 'intersection' | 'union' | 'complement' | 'difference'
 
 /**
- * A path language produced by applying set operations to compiled globs.
+ * A compiled language produced by applying set operations to other patterns.
  *
- * Computed values keep their direct operands for diagnostics without
- * fabricating a glob AST or legacy segment automaton. Their character
- * automaton is the only matching and proof authority.
+ * Computed languages retain their operand provenance for diagnostics, while
+ * their exact automaton remains the only semantic authority.
  *
  * @public
  */
-export interface CompiledComputedPattern {
+export interface CompiledComputedPattern<TDomain extends PatternDomain = PatternDomain> {
   /** Human-readable synthetic expression describing the operation. */
   readonly source: string
 
-  /** Computed globs consume canonical paths. */
-  readonly domain: 'path'
+  /** Input universe used for complement and matching behavior. */
+  readonly domain: TDomain
 
   /** Identifies a value produced by set algebra rather than source parsing. */
   readonly syntax: 'computed'
@@ -30,11 +30,17 @@ export interface CompiledComputedPattern {
   readonly operation: PatternOperation
 
   /** Direct operands used to produce this language. */
-  readonly operands: readonly CompiledPathLanguage[]
+  readonly operands: readonly CompiledLanguage[]
 
   /** Exact character-level language used by matching and further algebra. */
   readonly language: CharacterAutomaton
 }
 
 /** Any path-domain compiled language accepted by {@link matchPath}. @public */
-export type CompiledPathLanguage = CompiledPattern | CompiledComputedPattern
+export type CompiledPathLanguage = CompiledPattern | CompiledComputedPattern<'path'>
+
+/** Any string-domain compiled language accepted by {@link matchString}. @public */
+export type CompiledStringPattern = CompiledRegexPattern | CompiledComputedPattern<'string'>
+
+/** Any compiled language supported by high-level set operations. @public */
+export type CompiledLanguage = CompiledPattern | CompiledRegexPattern | CompiledComputedPattern

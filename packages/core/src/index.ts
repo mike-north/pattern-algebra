@@ -1,8 +1,8 @@
 /**
- * Path Pattern Language Library
+ * Exact Glob and Regex Language Algebra
  *
- * A library for parsing, compiling, matching, and comparing path patterns
- * (globs and restricted regexes). Designed for downstream use by policy systems.
+ * Parse, compile, match, and compare glob paths and supported JavaScript
+ * regular expressions with exact finite-automaton set operations.
  *
  * @packageDocumentation
  */
@@ -44,18 +44,28 @@ export type {
   EpsilonTransition,
   CharacterAutomaton,
   CompiledComputedPattern,
+  CompiledLanguage,
   CompiledPathLanguage,
+  CompiledRegexPattern,
+  CompiledStringPattern,
   PatternDomain,
   PatternOperation,
+  RegexCompileOptions,
+  RegexDirectCompileOptions,
+  RegexMatchMode,
+  RegexParseOptions,
+  RegexPattern,
   // Containment types
   PatternRelationship,
   ContainmentFailureReason,
   WitnessPath,
   WitnessCategory,
-  ContainmentProof,
-  ContainmentExplanationBase,
   ContainmentExplanation,
+  ContainmentExplanationBase,
+  ContainmentProof,
+  MixedContainmentExplanation,
   PathContainmentExplanation,
+  StringContainmentExplanation,
   SegmentComparisonEntry,
   SegmentConstraint,
   SegmentConstraintType,
@@ -71,7 +81,7 @@ export type {
   PatternErrorCode,
   PatternError,
 } from './types'
-export { AutomatonLimitError } from './types'
+export { AutomatonLimitError, RegexPatternError } from './types'
 
 // =============================================================================
 // Parsing
@@ -88,6 +98,12 @@ export { expandBraces, countBraceExpansions } from './parse'
 export { compilePattern } from './compile'
 export { buildAutomaton, getMinSegments, getMaxSegments, isUnbounded } from './compile'
 export { buildQuickRejectFilter, applyQuickReject } from './compile'
+
+// =============================================================================
+// Regular Expressions
+// =============================================================================
+
+export { compileRegex, matchString, parseRegex, type RegexInput } from './regex'
 
 // =============================================================================
 // Matching
