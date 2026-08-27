@@ -34,6 +34,24 @@ export type {
   EpsilonTransition,
 } from './automaton'
 
+// Exact character-language types
+export type {
+  CharacterAllOptions,
+  CharacterAutomaton,
+  CharacterOperationOptions,
+  CharacterRegexCompileOptions,
+  CharacterRegexLiteral,
+  CharacterRegexSource,
+} from './language'
+
+// Exact path-language result types
+export type {
+  CompiledComputedPattern,
+  CompiledPathLanguage,
+  PatternDomain,
+  PatternOperation,
+} from './compiled-language'
+
 // Containment types
 export type {
   PatternRelationship,

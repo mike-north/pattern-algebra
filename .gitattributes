@@ -1,1 +1,2 @@
 docs/api/** linguist-generated=true
+packages/core/api-report/*.api.md linguist-generated=true

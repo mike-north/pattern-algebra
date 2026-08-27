@@ -42,6 +42,11 @@ export type {
   WildcardTransition,
   GlobstarTransition,
   EpsilonTransition,
+  CharacterAutomaton,
+  CompiledComputedPattern,
+  CompiledPathLanguage,
+  PatternDomain,
+  PatternOperation,
   // Containment types
   PatternRelationship,
   ContainmentFailureReason,

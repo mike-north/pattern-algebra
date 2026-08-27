@@ -1,4 +1,5 @@
 import type { PathPattern } from './ast'
+import type { CharacterAutomaton } from './language'
 
 // =============================================================================
 // COMPILED PATTERN
@@ -18,18 +19,25 @@ export interface CompiledPattern {
   /** Original source pattern */
   readonly source: string
 
+  /** This compiled pattern consumes canonical paths. */
+  readonly domain: 'path'
+
+  /** Identifies this value as a directly compiled glob source. */
+  readonly syntax: 'glob'
+
+  /** Exact character-level language used by matching and high-level algebra. */
+  readonly language: CharacterAutomaton
+
   /** Parsed AST (for containment analysis) */
   readonly ast: PathPattern
 
-  /**
-   * Quick-reject filters applied before full matching.
-   * If any filter fails, the path definitely doesn't match.
-   */
+  /** Conservative source-glob constraints retained for diagnostics and compatibility. */
   readonly quickReject: QuickRejectFilter
 
   /**
-   * Segment automaton for matching.
-   * Operates on path segments, not characters.
+   * Legacy segment automaton retained for compatibility.
+   *
+   * @deprecated Use {@link CompiledPattern.language}; exact matching and high-level algebra no longer use this field.
    */
   readonly automaton: SegmentAutomaton
 
@@ -82,6 +90,7 @@ export interface QuickRejectFilter {
  *   - Standard automaton operations (union, intersection, complement)
  *   - Containment checking via (A ∩ B̄ = ∅)
  *
+ * @deprecated Prefer the opaque {@link CharacterAutomaton} exposed as `language` on compiled values.
  * @public
  */
 export interface SegmentAutomaton {

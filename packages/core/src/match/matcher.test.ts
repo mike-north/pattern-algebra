@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 
 import { parsePattern } from '../parse'
 import { compilePattern } from '../compile'
+import { characterIsEmpty } from '../language'
 import { matchPath, matchPathDirect } from './matcher'
 
 describe('matchPath', () => {
@@ -81,7 +82,8 @@ describe('matchPath', () => {
     it('matches at end', () => {
       const pattern = compilePattern(parsePattern('src/**'))
 
-      expect(matchPath('/src', pattern)).toBe(false) // Need at least one segment? Actually ** matches zero
+      // The documented globstar contract is zero or more complete segments.
+      expect(matchPath('/src', pattern)).toBe(true)
       expect(matchPath('/src/foo', pattern)).toBe(true)
       expect(matchPath('/src/a/b/c', pattern)).toBe(true)
     })
@@ -167,6 +169,22 @@ describe('matchPath', () => {
       expect(matchPath('/_.txt', pattern)).toBe(true)
       expect(matchPath('/-.txt', pattern)).toBe(false)
     })
+
+    it('compiles positive classes containing only a path separator as empty languages', () => {
+      for (const source of ['[/]', '[/-/]']) {
+        const parsed = parsePattern(source)
+        const pattern = compilePattern(parsed)
+
+        expect(matchPathDirect('/a', parsed)).toBe(false)
+        expect(characterIsEmpty(pattern.language)).toBe(true)
+        expect(matchPath('/a', pattern)).toBe(false)
+        expect(matchPath('/', pattern)).toBe(false)
+      }
+
+      const negated = compilePattern(parsePattern('![/]'))
+      expect(matchPath('/a', negated)).toBe(true)
+      expect(matchPath('/', negated)).toBe(true)
+    })
   })
 
   describe('brace expansion', () => {
@@ -235,5 +253,11 @@ describe('matchPathDirect', () => {
     expect(matchPathDirect('/src/foo.ts', pattern)).toBe(true)
     expect(matchPathDirect('/src/lib/bar.ts', pattern)).toBe(true)
     expect(matchPathDirect('/lib/foo.ts', pattern)).toBe(false)
+  })
+
+  it('requires the complete path and applies pattern negation', () => {
+    expect(matchPathDirect('/src/index.ts', parsePattern('src'))).toBe(false)
+    expect(matchPathDirect('/src/index.ts', parsePattern('!src/index.ts'))).toBe(false)
+    expect(matchPathDirect('/src/other.ts', parsePattern('!src/index.ts'))).toBe(true)
   })
 })

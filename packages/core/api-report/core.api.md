@@ -57,6 +57,13 @@ export function buildAutomaton(pattern: PathPattern): SegmentAutomaton;
 export function buildQuickRejectFilter(pattern: PathPattern): QuickRejectFilter;
 
 // @public
+export interface CharacterAutomaton {
+    readonly [characterAutomatonBrand]: true;
+    readonly maxCharacter: number;
+    readonly nodeCount: number;
+}
+
+// @public
 export interface CharClassSegment {
     readonly chars: string;
     readonly negated: boolean;
@@ -78,14 +85,31 @@ export function checkContainment(a: CompiledPattern, b: CompiledPattern): Contai
 export function commonPrefix(pathA: string, pathB: string): string;
 
 // @public
+export interface CompiledComputedPattern {
+    readonly domain: 'path';
+    readonly language: CharacterAutomaton;
+    readonly operands: readonly CompiledPathLanguage[];
+    readonly operation: PatternOperation;
+    readonly source: string;
+    readonly syntax: 'computed';
+}
+
+// @public
+export type CompiledPathLanguage = CompiledPattern | CompiledComputedPattern;
+
+// @public
 export interface CompiledPattern {
     readonly ast: PathPattern;
+    // @deprecated
     readonly automaton: SegmentAutomaton;
+    readonly domain: 'path';
     readonly isUnbounded: boolean;
+    readonly language: CharacterAutomaton;
     readonly maxSegments?: number;
     readonly minSegments: number;
     readonly quickReject: QuickRejectFilter;
     readonly source: string;
+    readonly syntax: 'glob';
 }
 
 // @public
@@ -166,6 +190,9 @@ export interface EpsilonTransition {
 export function expandBraces(pattern: PathPattern, maxExpansion?: number): readonly PathPattern[];
 
 // @public
+export function findWitness(automaton: CharacterAutomaton): string | undefined;
+
+// @public (undocumented)
 export function findWitness(automaton: SegmentAutomaton): string | undefined;
 
 // @public
@@ -210,6 +237,9 @@ export function isAbsolutePath(path: string): boolean;
 export function isAncestorPath(ancestor: string, descendant: string): boolean;
 
 // @public
+export function isEmpty(automaton: CharacterAutomaton): boolean;
+
+// @public (undocumented)
 export function isEmpty(automaton: SegmentAutomaton): boolean;
 
 // @public
@@ -236,13 +266,13 @@ export interface LiteralTransition {
 }
 
 // @public
-export function matchPath(path: string, pattern: CompiledPattern): boolean;
+export function matchPath(path: string, pattern: CompiledPathLanguage): boolean;
 
 // @public
 export function matchPathDirect(path: string, pattern: PathPattern): boolean;
 
 // @public
-export function matchPathWithContext(path: string, pattern: CompiledPattern, context: PathContext): boolean;
+export function matchPathWithContext(path: string, pattern: CompiledPathLanguage, context: PathContext): boolean;
 
 // @public
 export function matchSegment(segment: string, pattern: Segment): boolean;
@@ -287,7 +317,7 @@ export interface PatternAnalysis {
 }
 
 // @public
-export function patternComplement(a: CompiledPattern): CompiledPattern;
+export function patternComplement(a: CompiledPathLanguage): CompiledComputedPattern;
 
 // @public
 export interface PatternDescription {
@@ -298,7 +328,10 @@ export interface PatternDescription {
 }
 
 // @public
-export function patternDifference(a: CompiledPattern, b: CompiledPattern): CompiledPattern;
+export function patternDifference(a: CompiledPathLanguage, b: CompiledPathLanguage): CompiledComputedPattern;
+
+// @public
+export type PatternDomain = 'path';
 
 // @public
 export interface PatternError {
@@ -312,16 +345,19 @@ export interface PatternError {
 export type PatternErrorCode = 'INVALID_GLOBSTAR' | 'UNCLOSED_BRACKET' | 'UNCLOSED_BRACE' | 'EMPTY_CHARCLASS' | 'INVALID_RANGE' | 'EXPANSION_LIMIT' | 'NESTED_BRACES' | 'INVALID_ESCAPE' | 'BANNED_FEATURE' | 'INVALID_REGEX' | 'UNSAFE_REGEX' | 'DFA_STATE_LIMIT';
 
 // @public
-export function patternIntersect(a: CompiledPattern, b: CompiledPattern): CompiledPattern;
+export function patternIntersect(a: CompiledPathLanguage, b: CompiledPathLanguage): CompiledComputedPattern;
 
 // @public
 export type PatternNode = SegmentSequence | Alternation;
 
 // @public
+export type PatternOperation = 'intersection' | 'union' | 'complement' | 'difference';
+
+// @public
 export type PatternRelationship = 'subset' | 'equal' | 'superset' | 'overlapping' | 'disjoint';
 
 // @public
-export function patternUnion(a: CompiledPattern, b: CompiledPattern): CompiledPattern;
+export function patternUnion(a: CompiledPathLanguage, b: CompiledPathLanguage): CompiledComputedPattern;
 
 // @public
 export interface PrefixComparison {
@@ -342,7 +378,7 @@ export interface QuickRejectFilter {
 // @public
 export type Segment = LiteralSegment | WildcardSegment | GlobstarSegment | CharClassSegment | CompositeSegment;
 
-// @public
+// @public @deprecated
 export interface SegmentAutomaton {
     readonly acceptingStates: readonly number[];
     readonly initialState: number;

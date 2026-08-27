@@ -5,6 +5,7 @@
 
 import type { PathPattern, CompiledPattern } from '../types'
 import { buildAutomaton, getMinSegments, getMaxSegments, isUnbounded } from './automaton-builder'
+import { compileGlobLanguage } from './glob-language'
 import { buildQuickRejectFilter } from './quick-reject'
 
 /**
@@ -29,6 +30,9 @@ export function compilePattern(pattern: PathPattern): CompiledPattern {
 
   return {
     source: pattern.source,
+    domain: 'path',
+    syntax: 'glob',
+    language: compileGlobLanguage(pattern),
     ast: pattern,
     quickReject,
     automaton,
