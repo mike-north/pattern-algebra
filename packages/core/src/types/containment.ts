@@ -61,12 +61,35 @@ export type WitnessCategory =
   | 'shared' // Matches both A and B (proves A ∩ B ≠ ∅)
   | 'neither' // Matches neither (less useful, but sometimes illustrative)
 
-/**
- * Structured explanation of why two patterns have a particular relationship.
- * Provides sufficient data for downstream systems to generate human-readable explanations.
- * @public
- */
-export interface ContainmentExplanation {
+/** Exact automaton facts underlying a containment classification. @public */
+export interface ContainmentProof {
+  /** Whether A minus B accepts no inputs. */
+  readonly aMinusBEmpty: boolean
+
+  /** Whether B minus A accepts no inputs. */
+  readonly bMinusAEmpty: boolean
+
+  /** Whether the intersection accepts no inputs. */
+  readonly intersectionEmpty: boolean
+}
+
+/** Properties shared by every exact containment explanation. @public */
+export interface ContainmentExplanationBase {
+  /** Exact automaton facts used to classify the relationship. */
+  readonly proof: ContainmentProof
+
+  /** Validated examples or counterexamples produced by the exact automata. */
+  readonly witnesses: readonly WitnessPath[]
+}
+
+/** Structural explanation for two path-domain patterns. @public */
+export interface PathContainmentExplanation extends ContainmentExplanationBase {
+  /** Identifies an explanation comparing two canonical path languages. */
+  readonly domain: 'path'
+
+  /** Whether source-glob metadata was available for structural diagnostics. */
+  readonly structuralAnalysis: 'available' | 'unavailable'
+
   /**
    * High-level categorization of why containment fails (if it does).
    * Empty array if A ⊆ B.
@@ -83,13 +106,10 @@ export interface ContainmentExplanation {
    * Structural differences between the patterns.
    */
   readonly structuralDiffs: StructuralDifferences
-
-  /**
-   * Witness paths that demonstrate the relationship.
-   * Includes counterexamples, shared paths, and illustrative examples.
-   */
-  readonly witnesses: readonly WitnessPath[]
 }
+
+/** Path-domain containment explanation. @public */
+export type ContainmentExplanation = PathContainmentExplanation
 
 /**
  * Comparison of what patterns allow at a specific segment position.
@@ -265,7 +285,7 @@ export interface AnchoringComparison {
  *
  * @public
  */
-export interface ContainmentResult {
+export interface ContainmentResult<TExplanation extends ContainmentExplanation = ContainmentExplanation> {
   /** The first pattern being compared */
   readonly patternA: string
 
@@ -302,7 +322,7 @@ export interface ContainmentResult {
   /**
    * Structured explanation data for generating human-readable descriptions.
    */
-  readonly explanation: ContainmentExplanation
+  readonly explanation: TExplanation
 }
 
 /**
@@ -331,13 +351,13 @@ export interface PatternDescription {
  *
  * @public
  */
-export interface PatternAnalysis {
+export interface PatternAnalysis<TExplanation extends ContainmentExplanation = ContainmentExplanation> {
   readonly patternA: string
   readonly patternB: string
   readonly relationship: PatternRelationship
 
   /** Full containment result with explanation */
-  readonly containment: ContainmentResult
+  readonly containment: ContainmentResult<TExplanation>
 
   /** Description of paths matching both patterns */
   readonly intersection: PatternDescription

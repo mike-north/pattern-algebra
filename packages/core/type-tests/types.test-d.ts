@@ -1,12 +1,26 @@
 import { expectAssignable, expectError, expectType } from 'tsd'
-import { compilePattern, isEmpty, parsePattern, patternIntersect, version } from '@dist/index.js'
-import type { CompiledPathLanguage } from '@dist/index.js'
+import {
+  analyzePatterns,
+  checkContainment,
+  compilePattern,
+  isEmpty,
+  parsePattern,
+  patternIntersect,
+  version,
+} from '@dist/index.js'
+import type { CompiledPathLanguage, PathContainmentExplanation } from '@dist/index.js'
 
 // Basic type test - verify version export is assignable to string
 expectAssignable<string>(version)
 
 const glob = compilePattern(parsePattern('*.ts'))
 expectType<'glob'>(glob.syntax)
+
+const pathContainment = checkContainment(glob, glob)
+expectType<'path'>(pathContainment.explanation.domain)
+
+const pathAnalysis = analyzePatterns(glob, glob)
+expectType<PathContainmentExplanation>(pathAnalysis.containment.explanation)
 
 const globIntersection = patternIntersect(glob, glob)
 expectAssignable<CompiledPathLanguage>(globIntersection)
