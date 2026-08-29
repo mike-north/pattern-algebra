@@ -4,7 +4,7 @@
 
 ## PatternAnalysis.intersection property
 
-Description of paths matching both patterns
+Description of inputs accepted by both patterns
 
 **Signature:**
 

@@ -4,7 +4,7 @@
 
 ## PatternAnalysis.aMinusB property
 
-Description of paths matching A but not B
+Description of inputs accepted by A but not B
 
 **Signature:**
 

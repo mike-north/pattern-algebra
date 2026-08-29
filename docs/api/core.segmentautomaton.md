@@ -4,6 +4,11 @@
 
 ## SegmentAutomaton interface
 
+> Warning: This API is now obsolete.
+>
+> Prefer the opaque [CharacterAutomaton](./core.characterautomaton.md) exposed as `language` on compiled values.
+>
+
 A finite automaton that operates on path segments rather than characters.
 
 Key insight: treating segments as tokens rather than character-by-character matching dramatically simplifies the automaton and enables efficient containment checking.
@@ -15,7 +20,7 @@ This representation supports: - O(n) matching where n is number of path segments
 **Signature:**
 
 ```typescript
-export interface SegmentAutomaton 
+export interface SegmentAutomaton
 ```
 
 ## Properties

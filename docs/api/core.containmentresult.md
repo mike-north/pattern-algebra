@@ -13,7 +13,7 @@ This type provides rich structured data to enable downstream systems to generate
 **Signature:**
 
 ```typescript
-export interface ContainmentResult 
+export interface ContainmentResult<TExplanation extends ContainmentExplanation = ContainmentExplanation>
 ```
 
 ## Example
@@ -76,7 +76,7 @@ _(Optional)_ Primary counterexample: a path that matches A but not B. Present wh
 
 </td><td>
 
-[ContainmentExplanation](./core.containmentexplanation.md)
+TExplanation
 
 
 </td><td>

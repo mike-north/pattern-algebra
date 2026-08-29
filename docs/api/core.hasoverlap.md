@@ -4,12 +4,12 @@
 
 ## hasOverlap() function
 
-Determine if two patterns have any overlap.
+Determine whether two compiled languages accept at least one common input.
 
 **Signature:**
 
 ```typescript
-export declare function hasOverlap(a: CompiledPattern, b: CompiledPattern): boolean;
+export declare function hasOverlap(a: CompiledLanguage, b: CompiledLanguage): boolean;
 ```
 
 ## Parameters
@@ -37,12 +37,10 @@ a
 
 </td><td>
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledLanguage](./core.compiledlanguage.md)
 
 
 </td><td>
-
-First pattern
 
 
 </td></tr>
@@ -53,12 +51,10 @@ b
 
 </td><td>
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledLanguage](./core.compiledlanguage.md)
 
 
 </td><td>
-
-Second pattern
 
 
 </td></tr>
@@ -67,6 +63,4 @@ Second pattern
 **Returns:**
 
 boolean
-
-true if there exists a path matching both patterns
 

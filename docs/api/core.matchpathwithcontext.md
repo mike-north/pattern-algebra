@@ -9,7 +9,7 @@ Match a path with context (for \~ expansion and relative paths).
 **Signature:**
 
 ```typescript
-export declare function matchPathWithContext(path: string, pattern: CompiledPattern, context: PathContext): boolean;
+export declare function matchPathWithContext(path: string, pattern: CompiledPathLanguage, context: PathContext): boolean;
 ```
 
 ## Parameters
@@ -53,7 +53,7 @@ pattern
 
 </td><td>
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledPathLanguage](./core.compiledpathlanguage.md)
 
 
 </td><td>

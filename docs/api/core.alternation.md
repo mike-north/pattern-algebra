@@ -9,7 +9,7 @@ Brace expansion creates alternation between pattern branches.
 **Signature:**
 
 ```typescript
-export interface Alternation 
+export interface Alternation
 ```
 
 ## Example

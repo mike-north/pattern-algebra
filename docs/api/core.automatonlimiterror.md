@@ -11,7 +11,7 @@ This typically occurs during DFA construction when a pattern would result in exp
 **Signature:**
 
 ```typescript
-export declare class AutomatonLimitError extends Error 
+export declare class AutomatonLimitError extends Error
 ```
 **Extends:** Error
 

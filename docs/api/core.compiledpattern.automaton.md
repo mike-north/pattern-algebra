@@ -4,7 +4,12 @@
 
 ## CompiledPattern.automaton property
 
-Segment automaton for matching. Operates on path segments, not characters.
+> Warning: This API is now obsolete.
+>
+> Use [CompiledPattern.language](./core.compiledpattern.language.md)<!-- -->; exact matching and high-level algebra no longer use this field.
+>
+
+Legacy segment automaton retained for compatibility.
 
 **Signature:**
 

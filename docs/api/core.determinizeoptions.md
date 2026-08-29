@@ -9,7 +9,7 @@ Options for DFA construction.
 **Signature:**
 
 ```typescript
-export interface DeterminizeOptions 
+export interface DeterminizeOptions
 ```
 
 ## Properties

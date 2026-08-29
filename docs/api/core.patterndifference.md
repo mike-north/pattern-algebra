@@ -11,7 +11,7 @@ The result matches paths that match a but NOT b. L(result) = L(a) - L(b) = L(a) 
 **Signature:**
 
 ```typescript
-export declare function patternDifference(a: CompiledPattern, b: CompiledPattern): CompiledPattern;
+export declare function patternDifference(a: CompiledPattern, b: CompiledPattern): CompiledComputedPattern<'path'>;
 ```
 
 ## Parameters
@@ -68,7 +68,7 @@ Pattern to subtract
 
 **Returns:**
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledComputedPattern](./core.compiledcomputedpattern.md)<!-- -->&lt;'path'&gt;
 
 Pattern matching paths in a but not in b
 

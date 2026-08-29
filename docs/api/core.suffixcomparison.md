@@ -9,7 +9,7 @@ Comparison of required path suffixes (e.g., file extensions).
 **Signature:**
 
 ```typescript
-export interface SuffixComparison 
+export interface SuffixComparison
 ```
 
 ## Properties

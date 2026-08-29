@@ -11,7 +11,7 @@ The result matches paths that match BOTH input patterns. L(result) = L(a) ∩ L(
 **Signature:**
 
 ```typescript
-export declare function patternIntersect(a: CompiledPattern, b: CompiledPattern): CompiledPattern;
+export declare function patternIntersect(a: CompiledPattern, b: CompiledPattern): CompiledComputedPattern<'path'>;
 ```
 
 ## Parameters
@@ -68,7 +68,7 @@ Second pattern
 
 **Returns:**
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledComputedPattern](./core.compiledcomputedpattern.md)<!-- -->&lt;'path'&gt;
 
 Pattern matching paths in both a and b
 

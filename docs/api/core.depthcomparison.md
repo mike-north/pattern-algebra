@@ -9,7 +9,7 @@ Comparison of pattern depth constraints.
 **Signature:**
 
 ```typescript
-export interface DepthComparison 
+export interface DepthComparison
 ```
 
 ## Properties

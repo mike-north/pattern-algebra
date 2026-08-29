@@ -9,7 +9,7 @@ Comparison of what patterns allow at a specific segment position.
 **Signature:**
 
 ```typescript
-export interface SegmentComparisonEntry 
+export interface SegmentComparisonEntry
 ```
 
 ## Properties

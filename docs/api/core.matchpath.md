@@ -9,7 +9,7 @@ Test if a path matches a compiled pattern.
 **Signature:**
 
 ```typescript
-export declare function matchPath(path: string, pattern: CompiledPattern): boolean;
+export declare function matchPath(path: string, pattern: CompiledPathLanguage): boolean;
 ```
 
 ## Parameters
@@ -53,7 +53,7 @@ pattern
 
 </td><td>
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledPathLanguage](./core.compiledpathlanguage.md)
 
 
 </td><td>

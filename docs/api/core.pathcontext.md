@@ -9,7 +9,7 @@ Context for path resolution operations.
 **Signature:**
 
 ```typescript
-export interface PathContext 
+export interface PathContext
 ```
 
 ## Properties

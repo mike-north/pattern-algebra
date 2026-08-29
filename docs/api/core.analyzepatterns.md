@@ -4,14 +4,14 @@
 
 ## analyzePatterns() function
 
-Analyze the relationship between two patterns in detail.
+Analyze the relationship between two compiled languages.
 
-Provides comprehensive information about how patterns relate, including the intersection and set differences.
+Every emptiness result and example is derived from the same exact automata used by matching and containment. This prevents human-readable analysis from disagreeing with the top-level relationship classification.
 
 **Signature:**
 
 ```typescript
-export declare function analyzePatterns(a: CompiledPattern, b: CompiledPattern): PatternAnalysis;
+export declare function analyzePatterns(a: CompiledPathLanguage, b: CompiledPathLanguage): PatternAnalysis<PathContainmentExplanation>;
 ```
 
 ## Parameters
@@ -39,12 +39,12 @@ a
 
 </td><td>
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledPathLanguage](./core.compiledpathlanguage.md)
 
 
 </td><td>
 
-First compiled pattern
+First compiled language.
 
 
 </td></tr>
@@ -55,12 +55,12 @@ b
 
 </td><td>
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledPathLanguage](./core.compiledpathlanguage.md)
 
 
 </td><td>
 
-Second compiled pattern
+Second compiled language.
 
 
 </td></tr>
@@ -68,7 +68,7 @@ Second compiled pattern
 
 **Returns:**
 
-[PatternAnalysis](./core.patternanalysis.md)
+[PatternAnalysis](./core.patternanalysis.md)<!-- -->&lt;[PathContainmentExplanation](./core.pathcontainmentexplanation.md)<!-- -->&gt;
 
-Full analysis of pattern relationship
+Exact relationship, intersection, and directional differences.
 

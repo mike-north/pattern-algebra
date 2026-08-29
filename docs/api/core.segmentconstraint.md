@@ -9,7 +9,7 @@ Describes what a pattern allows at a segment position.
 **Signature:**
 
 ```typescript
-export interface SegmentConstraint 
+export interface SegmentConstraint
 ```
 
 ## Properties

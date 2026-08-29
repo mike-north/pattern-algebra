@@ -9,7 +9,7 @@ A sequence of path segments (the most common case).
 **Signature:**
 
 ```typescript
-export interface SegmentSequence 
+export interface SegmentSequence
 ```
 
 ## Example

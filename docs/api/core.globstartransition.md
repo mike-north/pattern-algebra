@@ -11,7 +11,7 @@ Modeled as: epsilon to exit OR consume one segment and stay.
 **Signature:**
 
 ```typescript
-export interface GlobstarTransition 
+export interface GlobstarTransition
 ```
 
 ## Properties

@@ -9,7 +9,7 @@ A pattern validation error with location information.
 **Signature:**
 
 ```typescript
-export interface PatternError 
+export interface PatternError
 ```
 
 ## Properties

@@ -9,7 +9,7 @@ Comparison of required path prefixes.
 **Signature:**
 
 ```typescript
-export interface PrefixComparison 
+export interface PrefixComparison
 ```
 
 ## Properties

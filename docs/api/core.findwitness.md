@@ -11,7 +11,7 @@ If the automaton is non-empty, returns a path (sequence of segments) that leads 
 **Signature:**
 
 ```typescript
-export declare function findWitness(automaton: SegmentAutomaton): string | undefined;
+export declare function findWitness(automaton: CharacterAutomaton): string | undefined;
 ```
 
 ## Parameters
@@ -39,7 +39,7 @@ automaton
 
 </td><td>
 
-[SegmentAutomaton](./core.segmentautomaton.md)
+[CharacterAutomaton](./core.characterautomaton.md)
 
 
 </td><td>

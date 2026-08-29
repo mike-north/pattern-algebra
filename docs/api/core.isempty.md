@@ -11,7 +11,7 @@ Uses reachability analysis from the initial state to any accepting state.
 **Signature:**
 
 ```typescript
-export declare function isEmpty(automaton: SegmentAutomaton): boolean;
+export declare function isEmpty(automaton: CharacterAutomaton): boolean;
 ```
 
 ## Parameters
@@ -39,7 +39,7 @@ automaton
 
 </td><td>
 
-[SegmentAutomaton](./core.segmentautomaton.md)
+[CharacterAutomaton](./core.characterautomaton.md)
 
 
 </td><td>

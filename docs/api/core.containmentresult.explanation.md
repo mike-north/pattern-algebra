@@ -9,5 +9,5 @@ Structured explanation data for generating human-readable descriptions.
 **Signature:**
 
 ```typescript
-readonly explanation: ContainmentExplanation;
+readonly explanation: TExplanation;
 ```

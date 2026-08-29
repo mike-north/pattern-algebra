@@ -11,7 +11,7 @@ Provides comprehensive data for understanding how two patterns relate, including
 **Signature:**
 
 ```typescript
-export interface PatternAnalysis 
+export interface PatternAnalysis<TExplanation extends ContainmentExplanation = ContainmentExplanation>
 ```
 
 ## Properties
@@ -54,7 +54,7 @@ Description
 
 </td><td>
 
-Description of paths matching A but not B
+Description of inputs accepted by A but not B
 
 
 </td></tr>
@@ -75,7 +75,7 @@ Description of paths matching A but not B
 
 </td><td>
 
-Description of paths matching B but not A
+Description of inputs accepted by B but not A
 
 
 </td></tr>
@@ -91,7 +91,7 @@ Description of paths matching B but not A
 
 </td><td>
 
-[ContainmentResult](./core.containmentresult.md)
+[ContainmentResult](./core.containmentresult.md)<!-- -->&lt;TExplanation&gt;
 
 
 </td><td>
@@ -117,7 +117,7 @@ Full containment result with explanation
 
 </td><td>
 
-Description of paths matching both patterns
+Description of inputs accepted by both patterns
 
 
 </td></tr>

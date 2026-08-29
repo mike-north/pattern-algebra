@@ -9,7 +9,7 @@ Comparison of pattern anchoring (absolute vs relative).
 **Signature:**
 
 ```typescript
-export interface AnchoringComparison 
+export interface AnchoringComparison
 ```
 
 ## Properties

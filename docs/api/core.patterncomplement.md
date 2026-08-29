@@ -11,7 +11,7 @@ The result matches paths that do NOT match the input pattern. L(result) = Σ\* -
 **Signature:**
 
 ```typescript
-export declare function patternComplement(a: CompiledPattern): CompiledPattern;
+export declare function patternComplement(a: CompiledPattern): CompiledComputedPattern<'path'>;
 ```
 
 ## Parameters
@@ -52,7 +52,7 @@ Pattern to complement
 
 **Returns:**
 
-[CompiledPattern](./core.compiledpattern.md)
+[CompiledComputedPattern](./core.compiledcomputedpattern.md)<!-- -->&lt;'path'&gt;
 
 Pattern matching paths not matched by a
 
