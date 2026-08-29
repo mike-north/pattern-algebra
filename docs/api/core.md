@@ -4,7 +4,954 @@
 
 ## core package
 
-Core pattern algebra library.
+Path Pattern Language Library
+
+A library for parsing, compiling, matching, and comparing path patterns (globs and restricted regexes). Designed for downstream use by policy systems.
+
+## Classes
+
+<table><thead><tr><th>
+
+Class
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+[AutomatonLimitError](./core.automatonlimiterror.md)
+
+
+</td><td>
+
+Error thrown when automaton operations exceed configured limits.
+
+This typically occurs during DFA construction when a pattern would result in exponential state explosion.
+
+
+</td></tr>
+</tbody></table>
+
+## Functions
+
+<table><thead><tr><th>
+
+Function
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+[analyzePatterns(a, b)](./core.analyzepatterns.md)
+
+
+</td><td>
+
+Analyze the relationship between two patterns in detail.
+
+Provides comprehensive information about how patterns relate, including the intersection and set differences.
+
+
+</td></tr>
+<tr><td>
+
+[applyQuickReject(path, filter)](./core.applyquickreject.md)
+
+
+</td><td>
+
+Apply quick-reject filter to a path.
+
+
+</td></tr>
+<tr><td>
+
+[areDisjoint(a, b)](./core.aredisjoint.md)
+
+
+</td><td>
+
+Determine if two patterns are disjoint (no common paths).
+
+
+</td></tr>
+<tr><td>
+
+[areEquivalent(a, b)](./core.areequivalent.md)
+
+
+</td><td>
+
+Determine if two patterns are equivalent (match the same set of paths).
+
+
+</td></tr>
+<tr><td>
+
+[buildAutomaton(pattern)](./core.buildautomaton.md)
+
+
+</td><td>
+
+Build a segment automaton from a pattern AST.
+
+The automaton operates on path segments (not characters). This representation enables: - O(n) matching where n is number of path segments - Standard automaton operations for containment checking
+
+
+</td></tr>
+<tr><td>
+
+[buildQuickRejectFilter(pattern)](./core.buildquickrejectfilter.md)
+
+
+</td><td>
+
+Build quick-reject filters for a pattern.
+
+Quick-reject filters enable fast elimination of non-matching paths before full automaton simulation.
+
+
+</td></tr>
+<tr><td>
+
+[checkContainment(a, b)](./core.checkcontainment.md)
+
+
+</td><td>
+
+Check if pattern A is contained within pattern B.
+
+A ⊆ B means: every path that matches A also matches B.
+
+Uses a hybrid approach: 1. Structural analysis for quick checks 2. Sample-based testing for validation 3. Automaton operations for complex cases (when available)
+
+
+</td></tr>
+<tr><td>
+
+[commonPrefix(pathA, pathB)](./core.commonprefix.md)
+
+
+</td><td>
+
+Find the common prefix path between two paths.
+
+
+</td></tr>
+<tr><td>
+
+[compilePattern(pattern)](./core.compilepattern.md)
+
+
+</td><td>
+
+Compile a pattern to an efficient matching form.
+
+The compiled pattern includes: - Original source and AST for debugging/analysis - Quick-reject filters for fast path elimination - Segment automaton for full matching - Depth constraints for optimization
+
+
+</td></tr>
+<tr><td>
+
+[complement(automaton)](./core.complement.md)
+
+
+</td><td>
+
+Complement a DFA by swapping accepting and non-accepting states.
+
+The complemented automaton accepts exactly the strings that the original automaton rejects, and vice versa.
+
+Note: Input must be deterministic. NFAs are automatically converted.
+
+
+</td></tr>
+<tr><td>
+
+[countBraceExpansions(source)](./core.countbraceexpansions.md)
+
+
+</td><td>
+
+Count the number of patterns that would result from expansion. Does not actually expand - useful for limit checking.
+
+
+</td></tr>
+<tr><td>
+
+[countPaths(automaton, maxDepth)](./core.countpaths.md)
+
+
+</td><td>
+
+Count the number of accepting paths of a given length.
+
+Useful for understanding the "size" of a pattern's language.
+
+
+</td></tr>
+<tr><td>
+
+[determinize(nfa, options)](./core.determinize.md)
+
+
+</td><td>
+
+Convert an NFA to a DFA using subset construction.
+
+The resulting DFA has states that correspond to sets of NFA states. Globstar transitions are handled by treating them as transitions that can match any segment.
+
+
+</td></tr>
+<tr><td>
+
+[expandBraces(pattern, maxExpansion)](./core.expandbraces.md)
+
+
+</td><td>
+
+Expand brace expressions in a pattern, creating multiple patterns.
+
+
+</td></tr>
+<tr><td>
+
+[findWitness(automaton)](./core.findwitness.md)
+
+
+</td><td>
+
+Find a witness string accepted by the automaton.
+
+If the automaton is non-empty, returns a path (sequence of segments) that leads to an accepting state.
+
+
+</td></tr>
+<tr><td>
+
+[getBasename(path)](./core.getbasename.md)
+
+
+</td><td>
+
+Get the basename (final segment) from a path.
+
+
+</td></tr>
+<tr><td>
+
+[getDirname(path)](./core.getdirname.md)
+
+
+</td><td>
+
+Get the directory portion of a path (everything except the last segment).
+
+
+</td></tr>
+<tr><td>
+
+[getExtension(pathOrSegment)](./core.getextension.md)
+
+
+</td><td>
+
+Get the file extension from a path segment or full path.
+
+
+</td></tr>
+<tr><td>
+
+[getMaxSegments(pattern)](./core.getmaxsegments.md)
+
+
+</td><td>
+
+Get the maximum number of segments a pattern can match.
+
+
+</td></tr>
+<tr><td>
+
+[getMinSegments(pattern)](./core.getminsegments.md)
+
+
+</td><td>
+
+Get the minimum number of segments a pattern can match.
+
+
+</td></tr>
+<tr><td>
+
+[hasOverlap(a, b)](./core.hasoverlap.md)
+
+
+</td><td>
+
+Determine if two patterns have any overlap.
+
+
+</td></tr>
+<tr><td>
+
+[intersect(a, b)](./core.intersect.md)
+
+
+</td><td>
+
+Compute the intersection of two automata using product construction.
+
+The resulting automaton accepts a string iff both input automata accept it. L(A ∩ B) = L(A) ∩ L(B)
+
+
+</td></tr>
+<tr><td>
+
+[isAbsolutePath(path)](./core.isabsolutepath.md)
+
+
+</td><td>
+
+Check if a path is absolute (starts with / or \~).
+
+
+</td></tr>
+<tr><td>
+
+[isAncestorPath(ancestor, descendant)](./core.isancestorpath.md)
+
+
+</td><td>
+
+Check if path A is a prefix of path B (A is an ancestor directory of B).
+
+
+</td></tr>
+<tr><td>
+
+[isEmpty(automaton)](./core.isempty.md)
+
+
+</td><td>
+
+Check if an automaton's language is empty.
+
+Uses reachability analysis from the initial state to any accepting state.
+
+
+</td></tr>
+<tr><td>
+
+[isUnbounded(pattern)](./core.isunbounded.md)
+
+
+</td><td>
+
+Check if a pattern contains a globstar (\*\*).
+
+
+</td></tr>
+<tr><td>
+
+[isValidPattern(pattern)](./core.isvalidpattern.md)
+
+
+</td><td>
+
+Check if a pattern is valid (has no errors).
+
+
+</td></tr>
+<tr><td>
+
+[matchPath(path, pattern)](./core.matchpath.md)
+
+
+</td><td>
+
+Test if a path matches a compiled pattern.
+
+
+</td></tr>
+<tr><td>
+
+[matchPathDirect(path, pattern)](./core.matchpathdirect.md)
+
+
+</td><td>
+
+Match a path against a pattern AST directly (without compilation).
+
+This is less efficient than using compiled patterns but useful for one-off matching.
+
+
+</td></tr>
+<tr><td>
+
+[matchPathWithContext(path, pattern, context)](./core.matchpathwithcontext.md)
+
+
+</td><td>
+
+Match a path with context (for \~ expansion and relative paths).
+
+
+</td></tr>
+<tr><td>
+
+[matchSegment(segment, pattern)](./core.matchsegment.md)
+
+
+</td><td>
+
+Check if a path segment matches a segment pattern.
+
+
+</td></tr>
+<tr><td>
+
+[normalizePath(path, context)](./core.normalizepath.md)
+
+
+</td><td>
+
+Normalize a path to absolute form for consistent matching.
+
+Handles: - \~ expansion to home directory - Relative path resolution against cwd - . and .. resolution - Trailing slash normalization (removed) - Duplicate slash removal - Backslash to forward slash conversion (Windows compatibility)
+
+
+</td></tr>
+<tr><td>
+
+[parsePattern(source)](./core.parsepattern.md)
+
+
+</td><td>
+
+Parse a pattern string into an AST.
+
+
+</td></tr>
+<tr><td>
+
+[pathToSegments(path)](./core.pathtosegments.md)
+
+
+</td><td>
+
+Split a normalized path into segments.
+
+
+</td></tr>
+<tr><td>
+
+[patternComplement(a)](./core.patterncomplement.md)
+
+
+</td><td>
+
+Compute the complement of a pattern.
+
+The result matches paths that do NOT match the input pattern. L(result) = Σ\* - L(a)
+
+
+</td></tr>
+<tr><td>
+
+[patternDifference(a, b)](./core.patterndifference.md)
+
+
+</td><td>
+
+Compute the difference of two patterns.
+
+The result matches paths that match a but NOT b. L(result) = L(a) - L(b) = L(a) ∩ L(¬b)
+
+
+</td></tr>
+<tr><td>
+
+[patternIntersect(a, b)](./core.patternintersect.md)
+
+
+</td><td>
+
+Compute the intersection of two patterns.
+
+The result matches paths that match BOTH input patterns. L(result) = L(a) ∩ L(b)
+
+
+</td></tr>
+<tr><td>
+
+[patternUnion(a, b)](./core.patternunion.md)
+
+
+</td><td>
+
+Compute the union of two patterns.
+
+The result matches paths that match EITHER input pattern. L(result) = L(a) ∪ L(b)
+
+
+</td></tr>
+<tr><td>
+
+[segmentsToPath(segments)](./core.segmentstopath.md)
+
+
+</td><td>
+
+Join segments back into a path.
+
+
+</td></tr>
+<tr><td>
+
+[segmentToRegex(pattern)](./core.segmenttoregex.md)
+
+
+</td><td>
+
+Build a RegExp from a segment pattern for automaton transitions.
+
+
+</td></tr>
+<tr><td>
+
+[summarizeRelationship(relationship, patternA, patternB)](./core.summarizerelationship.md)
+
+
+</td><td>
+
+Get a human-readable summary of the relationship between patterns.
+
+
+</td></tr>
+<tr><td>
+
+[union(a, b)](./core.union.md)
+
+
+</td><td>
+
+Compute the union of two automata using NFA construction.
+
+The resulting automaton accepts a string iff either input automaton accepts it. L(A ∪ B) = L(A) ∪ L(B)
+
+We use NFA union: create a new initial state with epsilon transitions to both automata's initial states, then merge the states.
+
+
+</td></tr>
+<tr><td>
+
+[validatePattern(pattern)](./core.validatepattern.md)
+
+
+</td><td>
+
+Validate a pattern against the allowed feature set.
+
+Returns errors for: - Patterns that already have errors from parsing - Invalid globstar usage - Empty patterns - Other structural issues
+
+
+</td></tr>
+</tbody></table>
+
+## Interfaces
+
+<table><thead><tr><th>
+
+Interface
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+[Alternation](./core.alternation.md)
+
+
+</td><td>
+
+Brace expansion creates alternation between pattern branches.
+
+
+</td></tr>
+<tr><td>
+
+[AnchoringComparison](./core.anchoringcomparison.md)
+
+
+</td><td>
+
+Comparison of pattern anchoring (absolute vs relative).
+
+
+</td></tr>
+<tr><td>
+
+[AutomatonState](./core.automatonstate.md)
+
+
+</td><td>
+
+A state in the segment automaton.
+
+
+</td></tr>
+<tr><td>
+
+[CharClassSegment](./core.charclasssegment.md)
+
+
+</td><td>
+
+A character class like \[a-z\] or \[!0-9\].
+
+
+</td></tr>
+<tr><td>
+
+[CharRange](./core.charrange.md)
+
+
+</td><td>
+
+A character range within a character class.
+
+
+</td></tr>
+<tr><td>
+
+[CompiledPattern](./core.compiledpattern.md)
+
+
+</td><td>
+
+A compiled pattern ready for efficient matching.
+
+Patterns are compiled to a form optimized for: 1. Fast rejection of non-matching paths 2. Minimal backtracking during matching 3. Support for containment analysis
+
+
+</td></tr>
+<tr><td>
+
+[CompositeSegment](./core.compositesegment.md)
+
+
+</td><td>
+
+A segment composed of multiple parts (literal + wildcard + charclass).
+
+
+</td></tr>
+<tr><td>
+
+[ContainmentExplanation](./core.containmentexplanation.md)
+
+
+</td><td>
+
+Structured explanation of why two patterns have a particular relationship. Provides sufficient data for downstream systems to generate human-readable explanations.
+
+
+</td></tr>
+<tr><td>
+
+[ContainmentResult](./core.containmentresult.md)
+
+
+</td><td>
+
+Result of checking whether pattern A is contained within pattern B.
+
+A ⊆ B means: every path that matches A also matches B.
+
+This type provides rich structured data to enable downstream systems to generate human-readable explanations of containment results.
+
+
+</td></tr>
+<tr><td>
+
+[DepthComparison](./core.depthcomparison.md)
+
+
+</td><td>
+
+Comparison of pattern depth constraints.
+
+
+</td></tr>
+<tr><td>
+
+[DeterminizeOptions](./core.determinizeoptions.md)
+
+
+</td><td>
+
+Options for DFA construction.
+
+
+</td></tr>
+<tr><td>
+
+[EpsilonTransition](./core.epsilontransition.md)
+
+
+</td><td>
+
+Epsilon transition (no input consumed). Used for NFA construction and alternation.
+
+
+</td></tr>
+<tr><td>
+
+[GlobstarSegment](./core.globstarsegment.md)
+
+
+</td><td>
+
+The \*\* globstar - matches zero or more complete segments.
+
+
+</td></tr>
+<tr><td>
+
+[GlobstarTransition](./core.globstartransition.md)
+
+
+</td><td>
+
+Globstar transition for \*\* (matches zero or more segments).
+
+Modeled as: epsilon to exit OR consume one segment and stay.
+
+
+</td></tr>
+<tr><td>
+
+[LiteralSegment](./core.literalsegment.md)
+
+
+</td><td>
+
+An exact literal match for a path segment.
+
+
+</td></tr>
+<tr><td>
+
+[LiteralTransition](./core.literaltransition.md)
+
+
+</td><td>
+
+Transition on an exact segment match.
+
+
+</td></tr>
+<tr><td>
+
+[PathContext](./core.pathcontext.md)
+
+
+</td><td>
+
+Context for path resolution operations.
+
+
+</td></tr>
+<tr><td>
+
+[PathPattern](./core.pathpattern.md)
+
+
+</td><td>
+
+Root pattern node - the entry point for any parsed pattern.
+
+
+</td></tr>
+<tr><td>
+
+[PatternAnalysis](./core.patternanalysis.md)
+
+
+</td><td>
+
+Detailed analysis of two patterns' relationship.
+
+Provides comprehensive data for understanding how two patterns relate, including the intersection and set differences.
+
+
+</td></tr>
+<tr><td>
+
+[PatternDescription](./core.patterndescription.md)
+
+
+</td><td>
+
+A human-readable description of a set of paths.
+
+
+</td></tr>
+<tr><td>
+
+[PatternError](./core.patternerror.md)
+
+
+</td><td>
+
+A pattern validation error with location information.
+
+
+</td></tr>
+<tr><td>
+
+[PrefixComparison](./core.prefixcomparison.md)
+
+
+</td><td>
+
+Comparison of required path prefixes.
+
+
+</td></tr>
+<tr><td>
+
+[QuickRejectFilter](./core.quickrejectfilter.md)
+
+
+</td><td>
+
+Quick rejection filters for fast path elimination.
+
+
+</td></tr>
+<tr><td>
+
+[SegmentAutomaton](./core.segmentautomaton.md)
+
+
+</td><td>
+
+A finite automaton that operates on path segments rather than characters.
+
+Key insight: treating segments as tokens rather than character-by-character matching dramatically simplifies the automaton and enables efficient containment checking.
+
+Alphabet: - Each literal segment is a symbol - "\*" matches any single segment (wildcard transition) - "\*\*" is an epsilon loop (zero or more segments)
+
+This representation supports: - O(n) matching where n is number of path segments - Standard automaton operations (union, intersection, complement) - Containment checking via (A ∩ B̄ = ∅)
+
+
+</td></tr>
+<tr><td>
+
+[SegmentComparisonEntry](./core.segmentcomparisonentry.md)
+
+
+</td><td>
+
+Comparison of what patterns allow at a specific segment position.
+
+
+</td></tr>
+<tr><td>
+
+[SegmentConstraint](./core.segmentconstraint.md)
+
+
+</td><td>
+
+Describes what a pattern allows at a segment position.
+
+
+</td></tr>
+<tr><td>
+
+[SegmentSequence](./core.segmentsequence.md)
+
+
+</td><td>
+
+A sequence of path segments (the most common case).
+
+
+</td></tr>
+<tr><td>
+
+[StructuralDifferences](./core.structuraldifferences.md)
+
+
+</td><td>
+
+High-level structural differences between patterns.
+
+
+</td></tr>
+<tr><td>
+
+[SuffixComparison](./core.suffixcomparison.md)
+
+
+</td><td>
+
+Comparison of required path suffixes (e.g., file extensions).
+
+
+</td></tr>
+<tr><td>
+
+[WildcardSegment](./core.wildcardsegment.md)
+
+
+</td><td>
+
+A segment containing wildcards (\* or ?).
+
+Compiles to a regex pattern for the segment.
+
+
+</td></tr>
+<tr><td>
+
+[WildcardTransition](./core.wildcardtransition.md)
+
+
+</td><td>
+
+Transition matching any single segment (from \* or ?). May have constraints from character classes or wildcards.
+
+
+</td></tr>
+<tr><td>
+
+[WitnessPath](./core.witnesspath.md)
+
+
+</td><td>
+
+A witness path that demonstrates a containment property.
+
+
+</td></tr>
+</tbody></table>
 
 ## Variables
 
@@ -21,12 +968,148 @@ Description
 </th></tr></thead>
 <tbody><tr><td>
 
+[DEFAULT\_MAX\_DFA\_STATES](./core.default_max_dfa_states.md)
+
+
+</td><td>
+
+Default maximum number of DFA states before throwing an error. This prevents exponential blowup from patterns with many alternations.
+
+
+</td></tr>
+<tr><td>
+
 [version](./core.version.md)
 
 
 </td><td>
 
 Library version.
+
+
+</td></tr>
+</tbody></table>
+
+## Type Aliases
+
+<table><thead><tr><th>
+
+Type Alias
+
+
+</th><th>
+
+Description
+
+
+</th></tr></thead>
+<tbody><tr><td>
+
+[AutomatonTransition](./core.automatontransition.md)
+
+
+</td><td>
+
+A transition in the segment automaton.
+
+
+</td></tr>
+<tr><td>
+
+[ContainmentFailureReason](./core.containmentfailurereason.md)
+
+
+</td><td>
+
+Categories of reasons why containment may fail. Used to provide structured explanation data.
+
+
+</td></tr>
+<tr><td>
+
+[PatternErrorCode](./core.patternerrorcode.md)
+
+
+</td><td>
+
+Error codes for pattern validation failures.
+
+
+</td></tr>
+<tr><td>
+
+[PatternNode](./core.patternnode.md)
+
+
+</td><td>
+
+A node in the pattern AST. Patterns are sequences of segments or alternations.
+
+
+</td></tr>
+<tr><td>
+
+[PatternRelationship](./core.patternrelationship.md)
+
+
+</td><td>
+
+Describes the relationship between two pattern sets.
+
+
+</td></tr>
+<tr><td>
+
+[Segment](./core.segment.md)
+
+
+</td><td>
+
+A segment represents one path component between slashes.
+
+
+</td></tr>
+<tr><td>
+
+[SegmentConstraintType](./core.segmentconstrainttype.md)
+
+
+</td><td>
+
+Types of segment constraints.
+
+
+</td></tr>
+<tr><td>
+
+[SegmentPart](./core.segmentpart.md)
+
+
+</td><td>
+
+A part of a composite segment.
+
+
+</td></tr>
+<tr><td>
+
+[WildcardPart](./core.wildcardpart.md)
+
+
+</td><td>
+
+A part of a wildcard segment pattern.
+
+
+</td></tr>
+<tr><td>
+
+[WitnessCategory](./core.witnesscategory.md)
+
+
+</td><td>
+
+Classification of witness paths for explanation generation.
 
 
 </td></tr>

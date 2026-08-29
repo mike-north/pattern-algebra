@@ -24,7 +24,9 @@ Description
 
 </td><td>
 
-Core pattern comparison library.
+Path Pattern Language Library
+
+A library for parsing, compiling, matching, and comparing path patterns (globs and restricted regexes). Designed for downstream use by policy systems.
 
 
 </td></tr>
