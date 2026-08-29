@@ -17,6 +17,12 @@ import type { PathPattern, SegmentSequence, Segment, QuickRejectFilter } from '.
  * @public
  */
 export function buildQuickRejectFilter(pattern: PathPattern): QuickRejectFilter {
+  // Positive constraints become exclusion-unsound when the pattern is
+  // negated, so a negated source deliberately has no quick-reject metadata.
+  if (pattern.isNegation) {
+    return {}
+  }
+
   // Extract from sequence (alternations are more complex)
   if (pattern.root.type === 'sequence') {
     return extractSequenceFilters(pattern.root)
@@ -71,7 +77,13 @@ function extractSequenceFilters(sequence: SegmentSequence): QuickRejectFilter {
     minLengthValue += getSegmentMinLength(segment)
     minLengthValue += 1 // For the separator (/)
   }
-  const minLength = minLengthValue > 1 ? minLengthValue : undefined
+  // A globstar owns an adjacent slash when it consumes zero segments. The
+  // simple per-segment length sum cannot express that case conservatively.
+  const minLength = segments.some((segment) => segment.type === 'globstar')
+    ? undefined
+    : minLengthValue > 1
+      ? minLengthValue
+      : undefined
 
   return {
     requiredPrefix,

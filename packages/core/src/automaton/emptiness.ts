@@ -3,7 +3,8 @@
  * @packageDocumentation
  */
 
-import type { SegmentAutomaton, AutomatonTransition, SegmentMatcher } from '../types'
+import type { CharacterAutomaton, SegmentAutomaton, AutomatonTransition, SegmentMatcher } from '../types'
+import { characterIsEmpty, findCharacterWitness } from '../language'
 
 /**
  * Check if an automaton's language is empty.
@@ -15,7 +16,13 @@ import type { SegmentAutomaton, AutomatonTransition, SegmentMatcher } from '../t
  *
  * @public
  */
-export function isEmpty(automaton: SegmentAutomaton): boolean {
+export function isEmpty(automaton: CharacterAutomaton): boolean
+export function isEmpty(automaton: SegmentAutomaton): boolean
+export function isEmpty(automaton: CharacterAutomaton | SegmentAutomaton): boolean {
+  if (isCharacterAutomaton(automaton)) {
+    return characterIsEmpty(automaton)
+  }
+
   // Check if any accepting state is reachable from initial state
   const reachable = findReachableStates(automaton)
 
@@ -82,7 +89,13 @@ function getTransitionTargets(transition: AutomatonTransition): number[] {
  *
  * @public
  */
-export function findWitness(automaton: SegmentAutomaton): string | undefined {
+export function findWitness(automaton: CharacterAutomaton): string | undefined
+export function findWitness(automaton: SegmentAutomaton): string | undefined
+export function findWitness(automaton: CharacterAutomaton | SegmentAutomaton): string | undefined {
+  if (isCharacterAutomaton(automaton)) {
+    return findCharacterWitness(automaton)
+  }
+
   // BFS to find shortest path to an accepting state
   interface SearchState {
     stateId: number
@@ -166,6 +179,11 @@ export function findWitness(automaton: SegmentAutomaton): string | undefined {
   }
 
   return undefined // No accepting state found
+}
+
+/** Narrow an opaque character automaton without exposing its implementation. */
+function isCharacterAutomaton(automaton: CharacterAutomaton | SegmentAutomaton): automaton is CharacterAutomaton {
+  return 'nodeCount' in automaton && 'maxCharacter' in automaton
 }
 
 /**

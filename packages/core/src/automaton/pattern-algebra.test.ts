@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { findWitness, isEmpty } from './emptiness'
 import { patternIntersect, patternUnion, patternComplement, patternDifference } from './pattern-algebra'
 import { compilePattern } from '../compile'
 import { parsePattern } from '../parse'
@@ -36,13 +37,16 @@ describe('patternIntersect', () => {
     expect(result.source).toBe('(src/**) ∩ (**/*.ts)')
   })
 
-  it('should compute depth constraints correctly', () => {
+  it('should return a normalized computed language without source-glob metadata', () => {
     const shallow = compile('src/*') // exactly 2 segments
     const deep = compile('**/*.ts') // at least 1 segment
     const result = patternIntersect(shallow, deep)
 
-    // Intersection should use max of minSegments
-    expect(result.minSegments).toBe(2)
+    expect(result.syntax).toBe('computed')
+    expect(result.operation).toBe('intersection')
+    expect(result).not.toHaveProperty('ast')
+    expect(result).not.toHaveProperty('automaton')
+    expect(result).not.toHaveProperty('quickReject')
   })
 
   it('should handle intersection of literals', () => {
@@ -87,21 +91,14 @@ describe('patternUnion', () => {
     expect(result.source).toBe('(*.js) ∪ (*.ts)')
   })
 
-  it('should be unbounded if either pattern is unbounded', () => {
+  it('should keep provenance without copying legacy glob metadata', () => {
     const bounded = compile('src/*.ts')
     const unbounded = compile('**/*.ts')
     const result = patternUnion(bounded, unbounded)
 
-    expect(result.isUnbounded).toBe(true)
-  })
-
-  it('should compute depth constraints correctly', () => {
-    const shallow = compile('*.ts') // 1 segment
-    const deep = compile('src/**/*.ts') // at least 2 segments
-    const result = patternUnion(shallow, deep)
-
-    // Union should use min of minSegments
-    expect(result.minSegments).toBe(1)
+    expect(result).toMatchObject({ syntax: 'computed', operation: 'union', operands: [bounded, unbounded] })
+    expect(result).not.toHaveProperty('isUnbounded')
+    expect(result).not.toHaveProperty('minSegments')
   })
 })
 
@@ -126,19 +123,13 @@ describe('patternComplement', () => {
     expect(result.source).toBe('¬(**/*.ts)')
   })
 
-  it('should always be unbounded', () => {
+  it('should not fabricate an AST or segment automaton', () => {
     const bounded = compile('src/*.ts')
     const result = patternComplement(bounded)
 
-    expect(result.isUnbounded).toBe(true)
-    expect(result.maxSegments).toBeUndefined()
-  })
-
-  it('should have empty quick-reject filter', () => {
-    const pattern = compile('src/**/*.ts')
-    const result = patternComplement(pattern)
-
-    expect(result.quickReject).toEqual({})
+    expect(result).toMatchObject({ syntax: 'computed', operation: 'complement', operands: [bounded] })
+    expect(result).not.toHaveProperty('ast')
+    expect(result).not.toHaveProperty('automaton')
   })
 })
 
@@ -168,66 +159,24 @@ describe('patternDifference', () => {
     expect(result.source).toBe('(src/**) \\ (**/*.test.ts)')
   })
 
-  it('should preserve unbounded status from first pattern', () => {
+  it('should keep the left operand domain without copying its path metadata', () => {
     const unbounded = compile('**/*.ts')
     const bounded = compile('test/*.ts')
     const result = patternDifference(unbounded, bounded)
 
-    expect(result.isUnbounded).toBe(true)
-  })
-
-  it('should preserve quick-reject from first pattern', () => {
-    const a = compile('src/**/*.ts')
-    const b = compile('**/*.test.ts')
-    const result = patternDifference(a, b)
-
-    // Should inherit A's prefix requirement
-    expect(result.quickReject.requiredPrefix).toBe('/src')
+    expect(result).toMatchObject({ domain: 'path', syntax: 'computed', operation: 'difference' })
+    expect(result).not.toHaveProperty('quickReject')
   })
 })
 
-describe('quick-reject filter merging', () => {
-  describe('intersection (AND semantics)', () => {
-    it('should take longer prefix when one is substring of other', () => {
-      const a = compile('src/**')
-      const b = compile('src/utils/**')
-      const result = patternIntersect(a, b)
+describe('single normalized algebra backend', () => {
+  it('does not publish a contradictory segment witness for a disjoint glob intersection', () => {
+    const result = patternIntersect(compile('*.js'), compile('*.ts'))
 
-      expect(result.quickReject.requiredPrefix).toBe('/src/utils')
-    })
-
-    it('should combine required literals', () => {
-      const a = compile('src/**/index.ts')
-      const b = compile('**/utils/**/index.ts')
-      const result = patternIntersect(a, b)
-
-      const literals = result.quickReject.requiredLiterals ?? []
-      expect(literals).toContain('src')
-      expect(literals).toContain('index.ts')
-      expect(literals).toContain('utils')
-    })
-  })
-
-  describe('union (OR semantics)', () => {
-    it('should take common prefix only', () => {
-      const a = compile('src/utils/**')
-      const b = compile('src/lib/**')
-      const result = patternUnion(a, b)
-
-      expect(result.quickReject.requiredPrefix).toBe('/src/')
-    })
-
-    it('should take intersection of required literals', () => {
-      const a = compile('src/**/index.ts')
-      const b = compile('lib/**/index.ts')
-      const result = patternUnion(a, b)
-
-      const literals = result.quickReject.requiredLiterals ?? []
-      expect(literals).toContain('index.ts')
-      // 'src' and 'lib' should NOT be required since they differ
-      expect(literals).not.toContain('src')
-      expect(literals).not.toContain('lib')
-    })
+    expect(isEmpty(result.language)).toBe(true)
+    expect(findWitness(result.language)).toBeUndefined()
+    expect(result).not.toHaveProperty('automaton')
+    expect(result).not.toHaveProperty('ast')
   })
 })
 
