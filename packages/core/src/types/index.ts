@@ -44,13 +44,26 @@ export type {
   CharacterRegexSource,
 } from './language'
 
-// Exact path-language result types
+// Compiled-language domain types
 export type {
   CompiledComputedPattern,
+  CompiledLanguage,
   CompiledPathLanguage,
+  CompiledStringPattern,
   PatternDomain,
   PatternOperation,
 } from './compiled-language'
+
+// Regular-expression types
+export type {
+  CompiledRegexPattern,
+  RegexCompileOptions,
+  RegexDirectCompileOptions,
+  RegexMatchMode,
+  RegexParseOptions,
+  RegexPattern,
+} from './regex'
+export { RegexPatternError } from './regex'
 
 // Containment types
 export type {
@@ -58,10 +71,12 @@ export type {
   ContainmentFailureReason,
   WitnessPath,
   WitnessCategory,
-  ContainmentProof,
-  ContainmentExplanationBase,
   ContainmentExplanation,
+  ContainmentExplanationBase,
+  ContainmentProof,
+  MixedContainmentExplanation,
   PathContainmentExplanation,
+  StringContainmentExplanation,
   SegmentComparisonEntry,
   SegmentConstraint,
   SegmentConstraintType,

@@ -1,34 +1,80 @@
 /**
- * Exact path-language analysis utilities.
+ * Exact compiled-language analysis utilities.
  * @packageDocumentation
  */
 
 import type {
+  CompiledLanguage,
   CompiledPathLanguage,
+  CompiledStringPattern,
+  MixedContainmentExplanation,
   PathContainmentExplanation,
   PatternAnalysis,
   PatternDescription,
   PatternRelationship,
+  StringContainmentExplanation,
 } from '../types'
 import { characterDifference, characterIntersection, characterIsEmpty, findCharacterWitness } from '../language'
 import { checkContainment } from './containment'
 
 /**
- * Analyze the relationship between two compiled path languages.
+ * Analyze the relationship between two compiled languages.
  *
  * Every emptiness result and example is derived from the same exact automata
  * used by matching and containment. This prevents human-readable analysis
  * from disagreeing with the top-level relationship classification.
  *
- * @param a - First compiled path language.
- * @param b - Second compiled path language.
+ * @param a - First compiled language.
+ * @param b - Second compiled language.
  * @returns Exact relationship, intersection, and directional differences.
  * @public
  */
 export function analyzePatterns(
   a: CompiledPathLanguage,
   b: CompiledPathLanguage,
-): PatternAnalysis<PathContainmentExplanation> {
+): PatternAnalysis<PathContainmentExplanation>
+/**
+ * Analyze two string-domain languages and retain the string explanation discriminator.
+ * @param a - First string language.
+ * @param b - Second string language.
+ * @returns Exact string-domain analysis.
+ * @public
+ */
+export function analyzePatterns(
+  a: CompiledStringPattern,
+  b: CompiledStringPattern,
+): PatternAnalysis<StringContainmentExplanation>
+/**
+ * Analyze a path and string language pair and retain the mixed explanation discriminator.
+ * @param a - First, path-domain language.
+ * @param b - Second, string-domain language.
+ * @returns Exact mixed-domain analysis.
+ * @public
+ */
+export function analyzePatterns(
+  a: CompiledPathLanguage,
+  b: CompiledStringPattern,
+): PatternAnalysis<MixedContainmentExplanation>
+/**
+ * Analyze a string and path language pair and retain the mixed explanation discriminator.
+ * @param a - First, string-domain language.
+ * @param b - Second, path-domain language.
+ * @returns Exact mixed-domain analysis.
+ * @public
+ */
+export function analyzePatterns(
+  a: CompiledStringPattern,
+  b: CompiledPathLanguage,
+): PatternAnalysis<MixedContainmentExplanation>
+/**
+ * Analyze any compiled language pair using the common exact character-language representation.
+ * @param a - First compiled language.
+ * @param b - Second compiled language.
+ * @returns Exact domain-aware analysis.
+ * @public
+ */
+export function analyzePatterns(a: CompiledLanguage, b: CompiledLanguage): PatternAnalysis
+export function analyzePatterns(a: CompiledLanguage, b: CompiledLanguage): PatternAnalysis {
   const containment = checkContainment(a, b)
   const intersectionLanguage = characterIntersection(a.language, b.language)
   const aMinusBLanguage = characterDifference(a.language, b.language)
@@ -42,27 +88,27 @@ export function analyzePatterns(
     intersection: describeLanguage(
       intersectionLanguage,
       containment.isSubset ? a.source : containment.isSuperset ? b.source : undefined,
-      `Paths accepted by both "${a.source}" and "${b.source}"`,
-      'The compiled path languages have no paths in common',
+      `Inputs accepted by both "${a.source}" and "${b.source}"`,
+      'The compiled languages have no inputs in common',
     ),
     aMinusB: describeLanguage(
       aMinusBLanguage,
       undefined,
-      `Paths accepted by "${a.source}" but not "${b.source}"`,
-      `Every path accepted by "${a.source}" is also accepted by "${b.source}"`,
+      `Inputs accepted by "${a.source}" but not "${b.source}"`,
+      `Every input accepted by "${a.source}" is also accepted by "${b.source}"`,
     ),
     bMinusA: describeLanguage(
       bMinusALanguage,
       undefined,
-      `Paths accepted by "${b.source}" but not "${a.source}"`,
-      `Every path accepted by "${b.source}" is also accepted by "${a.source}"`,
+      `Inputs accepted by "${b.source}" but not "${a.source}"`,
+      `Every input accepted by "${b.source}" is also accepted by "${a.source}"`,
     ),
   }
 }
 
 /** Build a description whose emptiness and example come from one automaton. */
 function describeLanguage(
-  language: CompiledPathLanguage['language'],
+  language: CompiledLanguage['language'],
   pattern: string | undefined,
   nonEmptyDescription: string,
   emptyDescription: string,
@@ -86,23 +132,23 @@ function describeLanguage(
   }
 }
 
-/** Determine whether two compiled path languages accept exactly the same paths. @public */
-export function areEquivalent(a: CompiledPathLanguage, b: CompiledPathLanguage): boolean {
+/** Determine whether two compiled languages accept exactly the same inputs. @public */
+export function areEquivalent(a: CompiledLanguage, b: CompiledLanguage): boolean {
   return checkContainment(a, b).isEqual
 }
 
-/** Determine whether two compiled path languages accept at least one common path. @public */
-export function hasOverlap(a: CompiledPathLanguage, b: CompiledPathLanguage): boolean {
+/** Determine whether two compiled languages accept at least one common input. @public */
+export function hasOverlap(a: CompiledLanguage, b: CompiledLanguage): boolean {
   return !characterIsEmpty(characterIntersection(a.language, b.language))
 }
 
-/** Determine whether two compiled path languages accept no common paths. @public */
-export function areDisjoint(a: CompiledPathLanguage, b: CompiledPathLanguage): boolean {
+/** Determine whether two compiled languages accept no common inputs. @public */
+export function areDisjoint(a: CompiledLanguage, b: CompiledLanguage): boolean {
   return !hasOverlap(a, b)
 }
 
 /**
- * Get a human-readable summary of a path-language relationship.
+ * Get a human-readable summary of a compiled-language relationship.
  *
  * @param relationship - Exact relationship classification.
  * @param patternA - Source label of the first language.
@@ -113,14 +159,14 @@ export function areDisjoint(a: CompiledPathLanguage, b: CompiledPathLanguage): b
 export function summarizeRelationship(relationship: PatternRelationship, patternA: string, patternB: string): string {
   switch (relationship) {
     case 'equal':
-      return `"${patternA}" and "${patternB}" accept exactly the same paths`
+      return `"${patternA}" and "${patternB}" accept exactly the same inputs`
     case 'subset':
       return `"${patternA}" is contained within "${patternB}"`
     case 'superset':
       return `"${patternA}" contains "${patternB}"`
     case 'overlapping':
-      return `"${patternA}" and "${patternB}" accept some common paths, but neither contains the other`
+      return `"${patternA}" and "${patternB}" accept some common inputs, but neither contains the other`
     case 'disjoint':
-      return `"${patternA}" and "${patternB}" accept no common paths`
+      return `"${patternA}" and "${patternB}" accept no common inputs`
   }
 }

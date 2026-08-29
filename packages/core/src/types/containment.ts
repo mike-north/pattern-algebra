@@ -73,7 +73,7 @@ export interface ContainmentProof {
   readonly intersectionEmpty: boolean
 }
 
-/** Properties shared by every exact containment explanation. @public */
+/** Properties shared by every domain-aware containment explanation. @public */
 export interface ContainmentExplanationBase {
   /** Exact automaton facts used to classify the relationship. */
   readonly proof: ContainmentProof
@@ -108,8 +108,23 @@ export interface PathContainmentExplanation extends ContainmentExplanationBase {
   readonly structuralDiffs: StructuralDifferences
 }
 
-/** Path-domain containment explanation. @public */
-export type ContainmentExplanation = PathContainmentExplanation
+/** Exact witness-based explanation for two raw-string languages. @public */
+export interface StringContainmentExplanation extends ContainmentExplanationBase {
+  /** Identifies an explanation comparing two raw-string languages. */
+  readonly domain: 'string'
+}
+
+/** Exact witness-based explanation for a path/string comparison. @public */
+export interface MixedContainmentExplanation extends ContainmentExplanationBase {
+  /** Identifies an explanation whose operands use different input domains. */
+  readonly domain: 'mixed'
+}
+
+/** Domain-discriminated containment explanation. @public */
+export type ContainmentExplanation =
+  | PathContainmentExplanation
+  | StringContainmentExplanation
+  | MixedContainmentExplanation
 
 /**
  * Comparison of what patterns allow at a specific segment position.
@@ -326,14 +341,14 @@ export interface ContainmentResult<TExplanation extends ContainmentExplanation =
 }
 
 /**
- * A human-readable description of a set of paths.
+ * A human-readable description of a compiled-language set.
  * @public
  */
 export interface PatternDescription {
   /** Is this set empty? */
   readonly isEmpty: boolean
 
-  /** Example paths from this set (if non-empty) */
+  /** Example inputs from this set (if non-empty) */
   readonly examples?: readonly string[]
 
   /** Pattern representation (if expressible as a single pattern) */
@@ -359,12 +374,12 @@ export interface PatternAnalysis<TExplanation extends ContainmentExplanation = C
   /** Full containment result with explanation */
   readonly containment: ContainmentResult<TExplanation>
 
-  /** Description of paths matching both patterns */
+  /** Description of inputs accepted by both patterns */
   readonly intersection: PatternDescription
 
-  /** Description of paths matching A but not B */
+  /** Description of inputs accepted by A but not B */
   readonly aMinusB: PatternDescription
 
-  /** Description of paths matching B but not A */
+  /** Description of inputs accepted by B but not A */
   readonly bMinusA: PatternDescription
 }

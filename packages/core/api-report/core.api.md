@@ -16,6 +16,18 @@ export interface Alternation {
 export function analyzePatterns(a: CompiledPathLanguage, b: CompiledPathLanguage): PatternAnalysis<PathContainmentExplanation>;
 
 // @public
+export function analyzePatterns(a: CompiledStringPattern, b: CompiledStringPattern): PatternAnalysis<StringContainmentExplanation>;
+
+// @public
+export function analyzePatterns(a: CompiledPathLanguage, b: CompiledStringPattern): PatternAnalysis<MixedContainmentExplanation>;
+
+// @public
+export function analyzePatterns(a: CompiledStringPattern, b: CompiledPathLanguage): PatternAnalysis<MixedContainmentExplanation>;
+
+// @public
+export function analyzePatterns(a: CompiledLanguage, b: CompiledLanguage): PatternAnalysis;
+
+// @public
 export interface AnchoringComparison {
     readonly differ: boolean;
     readonly explanation?: string;
@@ -27,10 +39,10 @@ export interface AnchoringComparison {
 export function applyQuickReject(path: string, filter: QuickRejectFilter): boolean;
 
 // @public
-export function areDisjoint(a: CompiledPathLanguage, b: CompiledPathLanguage): boolean;
+export function areDisjoint(a: CompiledLanguage, b: CompiledLanguage): boolean;
 
 // @public
-export function areEquivalent(a: CompiledPathLanguage, b: CompiledPathLanguage): boolean;
+export function areEquivalent(a: CompiledLanguage, b: CompiledLanguage): boolean;
 
 // @public
 export class AutomatonLimitError extends Error {
@@ -82,20 +94,35 @@ export interface CharRange {
 export function checkContainment(a: CompiledPathLanguage, b: CompiledPathLanguage): ContainmentResult<PathContainmentExplanation>;
 
 // @public
+export function checkContainment(a: CompiledStringPattern, b: CompiledStringPattern): ContainmentResult<StringContainmentExplanation>;
+
+// @public
+export function checkContainment(a: CompiledPathLanguage, b: CompiledStringPattern): ContainmentResult<MixedContainmentExplanation>;
+
+// @public
+export function checkContainment(a: CompiledStringPattern, b: CompiledPathLanguage): ContainmentResult<MixedContainmentExplanation>;
+
+// @public
+export function checkContainment(a: CompiledLanguage, b: CompiledLanguage): ContainmentResult;
+
+// @public
 export function commonPrefix(pathA: string, pathB: string): string;
 
 // @public
-export interface CompiledComputedPattern {
-    readonly domain: 'path';
+export interface CompiledComputedPattern<TDomain extends PatternDomain = PatternDomain> {
+    readonly domain: TDomain;
     readonly language: CharacterAutomaton;
-    readonly operands: readonly CompiledPathLanguage[];
+    readonly operands: readonly CompiledLanguage[];
     readonly operation: PatternOperation;
     readonly source: string;
     readonly syntax: 'computed';
 }
 
 // @public
-export type CompiledPathLanguage = CompiledPattern | CompiledComputedPattern;
+export type CompiledLanguage = CompiledPattern | CompiledRegexPattern | CompiledComputedPattern;
+
+// @public
+export type CompiledPathLanguage = CompiledPattern | CompiledComputedPattern<'path'>;
 
 // @public
 export interface CompiledPattern {
@@ -113,7 +140,26 @@ export interface CompiledPattern {
 }
 
 // @public
+export interface CompiledRegexPattern {
+    readonly domain: 'string';
+    readonly flags: string;
+    readonly language: CharacterAutomaton;
+    readonly matchMode: RegexMatchMode;
+    readonly source: string;
+    readonly syntax: 'regex';
+}
+
+// @public
+export type CompiledStringPattern = CompiledRegexPattern | CompiledComputedPattern<'string'>;
+
+// @public
 export function compilePattern(pattern: PathPattern): CompiledPattern;
+
+// @public
+export function compileRegex(pattern: RegexPattern, options?: RegexCompileOptions): CompiledRegexPattern;
+
+// @public
+export function compileRegex(input: RegexInput, options?: RegexDirectCompileOptions): CompiledRegexPattern;
 
 // @public
 export function complement(automaton: SegmentAutomaton): SegmentAutomaton;
@@ -127,7 +173,7 @@ export interface CompositeSegment {
 }
 
 // @public
-export type ContainmentExplanation = PathContainmentExplanation;
+export type ContainmentExplanation = PathContainmentExplanation | StringContainmentExplanation | MixedContainmentExplanation;
 
 // @public
 export interface ContainmentExplanationBase {
@@ -233,7 +279,7 @@ export interface GlobstarTransition {
 }
 
 // @public
-export function hasOverlap(a: CompiledPathLanguage, b: CompiledPathLanguage): boolean;
+export function hasOverlap(a: CompiledLanguage, b: CompiledLanguage): boolean;
 
 // @public
 export function intersect(a: SegmentAutomaton, b: SegmentAutomaton): SegmentAutomaton;
@@ -286,10 +332,21 @@ export function matchPathWithContext(path: string, pattern: CompiledPathLanguage
 export function matchSegment(segment: string, pattern: Segment): boolean;
 
 // @public
+export function matchString(input: string, pattern: CompiledStringPattern): boolean;
+
+// @public
+export interface MixedContainmentExplanation extends ContainmentExplanationBase {
+    readonly domain: 'mixed';
+}
+
+// @public
 export function normalizePath(path: string, context: PathContext): string;
 
 // @public
 export function parsePattern(source: string): PathPattern;
+
+// @public
+export function parseRegex(input: RegexInput, options?: RegexParseOptions): RegexPattern;
 
 // @public
 export interface PathContainmentExplanation extends ContainmentExplanationBase {
@@ -334,7 +391,16 @@ export interface PatternAnalysis<TExplanation extends ContainmentExplanation = C
 }
 
 // @public
-export function patternComplement(a: CompiledPathLanguage): CompiledComputedPattern;
+export function patternComplement(a: CompiledPattern): CompiledComputedPattern<'path'>;
+
+// @public
+export function patternComplement(a: CompiledPathLanguage): CompiledComputedPattern<'path'>;
+
+// @public
+export function patternComplement(a: CompiledStringPattern): CompiledComputedPattern<'string'>;
+
+// @public
+export function patternComplement(a: CompiledLanguage): CompiledComputedPattern;
 
 // @public
 export interface PatternDescription {
@@ -345,10 +411,19 @@ export interface PatternDescription {
 }
 
 // @public
-export function patternDifference(a: CompiledPathLanguage, b: CompiledPathLanguage): CompiledComputedPattern;
+export function patternDifference(a: CompiledPattern, b: CompiledPattern): CompiledComputedPattern<'path'>;
 
 // @public
-export type PatternDomain = 'path';
+export function patternDifference(a: CompiledPathLanguage, b: CompiledLanguage): CompiledComputedPattern<'path'>;
+
+// @public
+export function patternDifference(a: CompiledStringPattern, b: CompiledLanguage): CompiledComputedPattern<'string'>;
+
+// @public
+export function patternDifference(a: CompiledLanguage, b: CompiledLanguage): CompiledComputedPattern;
+
+// @public
+export type PatternDomain = 'path' | 'string';
 
 // @public
 export interface PatternError {
@@ -362,7 +437,19 @@ export interface PatternError {
 export type PatternErrorCode = 'INVALID_GLOBSTAR' | 'UNCLOSED_BRACKET' | 'UNCLOSED_BRACE' | 'EMPTY_CHARCLASS' | 'INVALID_RANGE' | 'EXPANSION_LIMIT' | 'NESTED_BRACES' | 'INVALID_ESCAPE' | 'BANNED_FEATURE' | 'INVALID_REGEX' | 'UNSAFE_REGEX' | 'DFA_STATE_LIMIT';
 
 // @public
-export function patternIntersect(a: CompiledPathLanguage, b: CompiledPathLanguage): CompiledComputedPattern;
+export function patternIntersect(a: CompiledPattern, b: CompiledPattern): CompiledComputedPattern<'path'>;
+
+// @public
+export function patternIntersect(a: CompiledPathLanguage, b: CompiledLanguage): CompiledComputedPattern<'path'>;
+
+// @public
+export function patternIntersect(a: CompiledLanguage, b: CompiledPathLanguage): CompiledComputedPattern<'path'>;
+
+// @public
+export function patternIntersect(a: CompiledStringPattern, b: CompiledStringPattern): CompiledComputedPattern<'string'>;
+
+// @public
+export function patternIntersect(a: CompiledLanguage, b: CompiledLanguage): CompiledComputedPattern;
 
 // @public
 export type PatternNode = SegmentSequence | Alternation;
@@ -374,7 +461,19 @@ export type PatternOperation = 'intersection' | 'union' | 'complement' | 'differ
 export type PatternRelationship = 'subset' | 'equal' | 'superset' | 'overlapping' | 'disjoint';
 
 // @public
-export function patternUnion(a: CompiledPathLanguage, b: CompiledPathLanguage): CompiledComputedPattern;
+export function patternUnion(a: CompiledPattern, b: CompiledPattern): CompiledComputedPattern<'path'>;
+
+// @public
+export function patternUnion(a: CompiledStringPattern, b: CompiledLanguage): CompiledComputedPattern<'string'>;
+
+// @public
+export function patternUnion(a: CompiledLanguage, b: CompiledStringPattern): CompiledComputedPattern<'string'>;
+
+// @public
+export function patternUnion(a: CompiledPathLanguage, b: CompiledPathLanguage): CompiledComputedPattern<'path'>;
+
+// @public
+export function patternUnion(a: CompiledLanguage, b: CompiledLanguage): CompiledComputedPattern;
 
 // @public
 export interface PrefixComparison {
@@ -390,6 +489,41 @@ export interface QuickRejectFilter {
     readonly requiredLiterals?: readonly string[];
     readonly requiredPrefix?: string;
     readonly requiredSuffix?: string;
+}
+
+// @public
+export interface RegexCompileOptions {
+    readonly maxStates?: number;
+}
+
+// @public
+export interface RegexDirectCompileOptions extends RegexCompileOptions, RegexParseOptions {
+}
+
+// @public
+export type RegexInput = string | RegExp;
+
+// @public
+export type RegexMatchMode = 'search' | 'full';
+
+// @public
+export interface RegexParseOptions {
+    readonly flags?: string;
+    readonly matchMode?: RegexMatchMode;
+}
+
+// @public
+export interface RegexPattern {
+    readonly flags: string;
+    readonly matchMode: RegexMatchMode;
+    readonly source: string;
+}
+
+// @public
+export class RegexPatternError extends Error {
+    constructor(code: Extract<PatternErrorCode, 'INVALID_REGEX' | 'BANNED_FEATURE'>, message: string, position?: number);
+    readonly code: Extract<PatternErrorCode, 'INVALID_REGEX' | 'BANNED_FEATURE'>;
+    readonly position?: number;
 }
 
 // @public
@@ -451,6 +585,11 @@ export function segmentsToPath(segments: readonly string[]): string;
 
 // @public
 export function segmentToRegex(pattern: Segment): RegExp | null;
+
+// @public
+export interface StringContainmentExplanation extends ContainmentExplanationBase {
+    readonly domain: 'string';
+}
 
 // @public
 export interface StructuralDifferences {
