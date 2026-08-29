@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
 
+import { patternUnion } from '../automaton'
 import { parsePattern } from '../parse'
 import { compilePattern } from '../compile'
+import { matchPath } from '../match'
 import { checkContainment } from './containment'
 import { areEquivalent, areDisjoint, hasOverlap, analyzePatterns } from './analysis'
 
@@ -110,9 +112,15 @@ describe('checkContainment', () => {
 
       const result = checkContainment(a, b)
 
-      // These could overlap (test-spec.js matches both)
-      // But our simple implementation might not detect this
-      expect(result.relationship).toBeDefined()
+      expect(result.hasOverlap).toBe(true)
+      expect(result.relationship).toBe('overlapping')
+
+      // The exact automaton proof must include an input accepted by both
+      // operands, rather than only classifying the relationship.
+      const sharedWitness = result.explanation.witnesses.find((witness) => witness.category === 'shared')
+      expect(sharedWitness).toBeDefined()
+      expect(matchPath(sharedWitness!.path, a)).toBe(true)
+      expect(matchPath(sharedWitness!.path, b)).toBe(true)
     })
   })
 
@@ -161,6 +169,23 @@ describe('checkContainment', () => {
   })
 
   describe('explanation data', () => {
+    it('marks structural diagnostics unavailable for computed path languages', () => {
+      const a = compile('src/*.ts')
+      const b = compile('lib/*.ts')
+      const union = patternUnion(a, b)
+
+      const result = checkContainment(union, a)
+
+      expect(result.relationship).toBe('superset')
+      expect(result.explanation.domain).toBe('path')
+      expect(result.explanation.structuralAnalysis).toBe('unavailable')
+      expect(result.explanation.proof).toEqual({
+        aMinusBEmpty: false,
+        bMinusAEmpty: true,
+        intersectionEmpty: false,
+      })
+    })
+
     it('provides failure reasons', () => {
       const a = compile('src/**')
       const b = compile('src/*.ts')

@@ -13,7 +13,7 @@ export interface Alternation {
 }
 
 // @public
-export function analyzePatterns(a: CompiledPattern, b: CompiledPattern): PatternAnalysis;
+export function analyzePatterns(a: CompiledPathLanguage, b: CompiledPathLanguage): PatternAnalysis<PathContainmentExplanation>;
 
 // @public
 export interface AnchoringComparison {
@@ -27,10 +27,10 @@ export interface AnchoringComparison {
 export function applyQuickReject(path: string, filter: QuickRejectFilter): boolean;
 
 // @public
-export function areDisjoint(a: CompiledPattern, b: CompiledPattern): boolean;
+export function areDisjoint(a: CompiledPathLanguage, b: CompiledPathLanguage): boolean;
 
 // @public
-export function areEquivalent(a: CompiledPattern, b: CompiledPattern): boolean;
+export function areEquivalent(a: CompiledPathLanguage, b: CompiledPathLanguage): boolean;
 
 // @public
 export class AutomatonLimitError extends Error {
@@ -79,7 +79,7 @@ export interface CharRange {
 }
 
 // @public
-export function checkContainment(a: CompiledPattern, b: CompiledPattern): ContainmentResult;
+export function checkContainment(a: CompiledPathLanguage, b: CompiledPathLanguage): ContainmentResult<PathContainmentExplanation>;
 
 // @public
 export function commonPrefix(pathA: string, pathB: string): string;
@@ -127,10 +127,11 @@ export interface CompositeSegment {
 }
 
 // @public
-export interface ContainmentExplanation {
-    readonly failureReasons: readonly ContainmentFailureReason[];
-    readonly segmentComparison: readonly SegmentComparisonEntry[];
-    readonly structuralDiffs: StructuralDifferences;
+export type ContainmentExplanation = PathContainmentExplanation;
+
+// @public
+export interface ContainmentExplanationBase {
+    readonly proof: ContainmentProof;
     readonly witnesses: readonly WitnessPath[];
 }
 
@@ -138,9 +139,16 @@ export interface ContainmentExplanation {
 export type ContainmentFailureReason = 'depth_mismatch' | 'prefix_mismatch' | 'suffix_mismatch' | 'segment_mismatch' | 'charclass_mismatch' | 'negation_conflict' | 'alternation_escape';
 
 // @public
-export interface ContainmentResult {
+export interface ContainmentProof {
+    readonly aMinusBEmpty: boolean;
+    readonly bMinusAEmpty: boolean;
+    readonly intersectionEmpty: boolean;
+}
+
+// @public
+export interface ContainmentResult<TExplanation extends ContainmentExplanation = ContainmentExplanation> {
     readonly counterexample?: string;
-    readonly explanation: ContainmentExplanation;
+    readonly explanation: TExplanation;
     readonly hasOverlap: boolean;
     readonly isEqual: boolean;
     readonly isSubset: boolean;
@@ -225,7 +233,7 @@ export interface GlobstarTransition {
 }
 
 // @public
-export function hasOverlap(a: CompiledPattern, b: CompiledPattern): boolean;
+export function hasOverlap(a: CompiledPathLanguage, b: CompiledPathLanguage): boolean;
 
 // @public
 export function intersect(a: SegmentAutomaton, b: SegmentAutomaton): SegmentAutomaton;
@@ -284,6 +292,15 @@ export function normalizePath(path: string, context: PathContext): string;
 export function parsePattern(source: string): PathPattern;
 
 // @public
+export interface PathContainmentExplanation extends ContainmentExplanationBase {
+    readonly domain: 'path';
+    readonly failureReasons: readonly ContainmentFailureReason[];
+    readonly segmentComparison: readonly SegmentComparisonEntry[];
+    readonly structuralAnalysis: 'available' | 'unavailable';
+    readonly structuralDiffs: StructuralDifferences;
+}
+
+// @public
 export interface PathContext {
     readonly cwd: string;
     readonly homeDir: string;
@@ -303,10 +320,10 @@ export interface PathPattern {
 export function pathToSegments(path: string): readonly string[];
 
 // @public
-export interface PatternAnalysis {
+export interface PatternAnalysis<TExplanation extends ContainmentExplanation = ContainmentExplanation> {
     readonly aMinusB: PatternDescription;
     readonly bMinusA: PatternDescription;
-    readonly containment: ContainmentResult;
+    readonly containment: ContainmentResult<TExplanation>;
     readonly intersection: PatternDescription;
     // (undocumented)
     readonly patternA: string;
