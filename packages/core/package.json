@@ -3,6 +3,9 @@
   "description": "TypeScript library for path pattern algebra - parsing, matching, and set operations on glob patterns",
   "version": "0.1.0",
   "author": "Mike North <michael.north@gmail.com>",
+  "dependencies": {
+    "refa": "^0.12.1"
+  },
   "devDependencies": {
     "eslint": "^9.39.2",
     "tsd": "~0.33.0",
